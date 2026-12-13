@@ -1,6 +1,6 @@
-import { getOrderById, getAllOrders } from '@/app/actions/orders';
 import { getOrderLabel } from '@/app/actions/shipmozo';
 import { createClient } from '@/utils/supabase/server';
+import { isAdmin } from '@/lib/admin';
 import { AlertTriangle } from 'lucide-react';
 import { InvoicePrintButton } from '@/components/invoice-print-button';
 import Link from 'next/link';
@@ -13,15 +13,14 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
 
   if (!user) return <div className="p-8 text-center">Please log in to view invoices.</div>;
 
-  const adminEmails = process.env.ADMIN_EMAILS ? process.env.ADMIN_EMAILS.split(',').map(e => e.trim()) : [];
-  const isAdmin = adminEmails.includes(user.email || '');
+  const adminUser = isAdmin(user);
 
   // Fetch order
   const { data: order } = await supabase.from('orders').select('*').eq('id', unwrappedParams.id).single();
   if (!order) return notFound();
 
   // Authorize
-  if (!isAdmin && order.user_id !== user.id) return <div className="p-8 text-center">Unauthorized</div>;
+  if (!adminUser && order.user_id !== user.id) return <div className="p-8 text-center">Unauthorized</div>;
 
   // Check AWB
   if (!order.awb_number) {
@@ -35,7 +34,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
           <p className="text-on-surface-variant font-body-md mb-8">
             The shipping label/invoice for order #{order.id.replace(/-/g, '').substring(0, 10).toUpperCase()} has not been generated yet. A courier needs to be assigned first.
           </p>
-          <Link href={isAdmin ? '/admin/orders' : '/order-history'} className="inline-block bg-forest-deep text-white px-6 py-3 rounded-lg font-bold hover:opacity-90 transition-opacity">
+          <Link href={adminUser ? '/admin/orders' : '/order-history'} className="inline-block bg-forest-deep text-white px-6 py-3 rounded-lg font-bold hover:opacity-90 transition-opacity">
             Go Back
           </Link>
         </div>
@@ -57,7 +56,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
           <p className="text-on-surface-variant font-body-md mb-8">
             {labelRes.message}
           </p>
-          <Link href={isAdmin ? '/admin/orders' : '/order-history'} className="inline-block bg-forest-deep text-white px-6 py-3 rounded-lg font-bold hover:opacity-90 transition-opacity">
+          <Link href={adminUser ? '/admin/orders' : '/order-history'} className="inline-block bg-forest-deep text-white px-6 py-3 rounded-lg font-bold hover:opacity-90 transition-opacity">
             Go Back
           </Link>
         </div>

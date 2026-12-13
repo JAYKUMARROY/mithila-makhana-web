@@ -3,11 +3,16 @@ import { useState, useEffect } from 'react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { ShoppingBag, X, Minus, Plus, Trash2, ArrowRight, ShieldCheck, Star } from 'lucide-react'
-import { useCart } from '@/components/cart-context'
+import { useCart, type CartItem } from '@/components/cart-context'
 import { useToast } from '@/components/toast'
 import { CheckoutFlow } from '@/components/checkout-flow'
 
-export function CartDrawer({ isLoggedIn, allProducts }: { isLoggedIn: boolean, allProducts: any[] }) {
+type DrawerProduct = CartItem['product'] & {
+  is_active?: boolean;
+  sizes?: string[];
+};
+
+export function CartDrawer({ isLoggedIn, allProducts }: { isLoggedIn: boolean, allProducts: DrawerProduct[] }) {
   const router = useRouter();
   const { showToast } = useToast();
   const { cartItems, isCartOpen, setIsCartOpen, removeFromCart, updateQuantity, clearCart, addToCart } = useCart();
@@ -105,7 +110,7 @@ export function CartDrawer({ isLoggedIn, allProducts }: { isLoggedIn: boolean, a
                   ))}
 
                   {/* Upsell block */}
-                  {cartItems.length > 0 && allProducts.filter(p => !cartItems.find(c => c.product.id === p.id)).length > 0 && (
+                  {cartItems.length > 0 && allProducts.filter(p => p.is_active !== false && !cartItems.find(c => c.product.id === p.id)).length > 0 && (
                     <div className="pt-8 border-t border-surface-container mt-4">
                       <h5 className="text-label-lg text-on-surface-variant mb-4 flex items-center gap-2">
                         <Star className="w-[18px] h-[18px] fill-gold-accent text-gold-accent" />
@@ -114,7 +119,7 @@ export function CartDrawer({ isLoggedIn, allProducts }: { isLoggedIn: boolean, a
                       <div 
                         className="bg-surface-container-low p-4 rounded-xl flex items-center gap-4 group cursor-pointer hover:bg-surface-container transition-colors"
                         onClick={() => {
-                          const recommendation = allProducts.find(p => !cartItems.find(c => c.product.id === p.id));
+                          const recommendation = allProducts.find(p => p.is_active !== false && !cartItems.find(c => c.product.id === p.id));
                           if (recommendation) {
                              addToCart({ product: recommendation, quantity: 1, price_at_time: recommendation.price, size: recommendation.sizes?.[0] || '250g' });
                              showToast(`Added ${recommendation.name} to cart!`);
@@ -122,14 +127,14 @@ export function CartDrawer({ isLoggedIn, allProducts }: { isLoggedIn: boolean, a
                         }}
                       >
                         <div className="w-16 h-16 bg-white rounded-lg overflow-hidden flex-shrink-0 relative">
-                          <Image fill sizes="64px" className="object-cover" alt="Recommendation" src={allProducts.find(p => !cartItems.find(c => c.product.id === p.id))?.image_url || '/product-placeholder.svg'} />
+                          <Image fill sizes="64px" className="object-cover" alt="Recommendation" src={allProducts.find(p => p.is_active !== false && !cartItems.find(c => c.product.id === p.id))?.image_url || '/product-placeholder.svg'} />
                         </div>
                         <div className="flex-1">
                           <p className="font-label-lg text-forest-deep line-clamp-1">
-                            {allProducts.find(p => !cartItems.find(c => c.product.id === p.id))?.name}
+                            {allProducts.find(p => p.is_active !== false && !cartItems.find(c => c.product.id === p.id))?.name}
                           </p>
                           <p className="text-[12px] text-on-surface-variant mt-0.5">
-                            Add for only ₹{allProducts.find(p => !cartItems.find(c => c.product.id === p.id))?.price}
+                            Add for only ₹{allProducts.find(p => p.is_active !== false && !cartItems.find(c => c.product.id === p.id))?.price}
                           </p>
                         </div>
                         <button className="bg-forest-deep text-white w-8 h-8 rounded-full hover:bg-primary-custom transition-colors flex items-center justify-center flex-shrink-0 shadow-sm">

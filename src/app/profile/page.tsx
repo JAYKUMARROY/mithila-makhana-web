@@ -1,24 +1,37 @@
 "use client"
 
 import { useState, useEffect } from 'react'
-import { User, Mail, MapPin, Phone, Shield, Save, Wallet, Gift, ArrowRight } from 'lucide-react'
+import { User, Mail, Phone, Shield, Save, Wallet, Gift, ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import { getProfile, updateProfile } from '@/app/actions/profile'
 import { useRouter } from 'next/navigation'
+import { useToast } from '@/components/toast'
+
+interface Address {
+  id: string;
+  name?: string;
+  phone?: string;
+  address?: string;
+  city?: string;
+  state?: string;
+  zip?: string;
+  isDefault?: boolean;
+}
 
 export default function ProfilePage() {
+  const { showToast } = useToast();
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState({
     name: '',
     email: '',
     phone: '',
-    addresses: [] as any[],
+    addresses: [] as Address[],
     wallet_balance: 0
   })
   
   const [addressModalOpen, setAddressModalOpen] = useState(false)
-  const [editingAddress, setEditingAddress] = useState<any>(null)
+  const [editingAddress, setEditingAddress] = useState<Address | null>(null)
 
   useEffect(() => {
     getProfile().then(res => {
@@ -150,7 +163,7 @@ export default function ProfilePage() {
                 <Shield className="w-5 h-5 text-gold-accent" />
                 Account Security
               </h4>
-              <button onClick={() => alert('Password reset email sent.')} className="w-full text-left font-body-md text-on-surface-variant hover:text-primary-custom transition-colors py-2 border-b border-outline-variant/20">
+              <button onClick={() => showToast('Password reset email sent.', 'success')} className="w-full text-left font-body-md text-on-surface-variant hover:text-primary-custom transition-colors py-2 border-b border-outline-variant/20">
                 Change Password
               </button>
               <button disabled className="w-full text-left font-body-md text-on-surface-variant/50 transition-colors py-2 border-b border-outline-variant/20 cursor-not-allowed">
@@ -260,7 +273,7 @@ export default function ProfilePage() {
               </div>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {profile.addresses.map((addr: any) => (
+                {profile.addresses.map((addr) => (
                   <div key={addr.id} className="border border-outline-variant/30 rounded-xl p-6 relative">
                     {addr.isDefault && (
                       <span className="absolute top-4 right-4 bg-primary-container text-on-primary-container px-2 py-1 text-[10px] font-bold rounded uppercase">

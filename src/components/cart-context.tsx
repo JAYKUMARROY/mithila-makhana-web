@@ -1,5 +1,5 @@
 "use client"
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react'
+import React, { createContext, useContext, useState, useMemo, useSyncExternalStore, ReactNode } from 'react'
 
 export interface CartItem {
   product: { id: string; name: string; slug: string; image_url: string; price: number };
@@ -20,30 +20,76 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-function sanitizeProduct(product: any) {
+const CART_STORAGE_KEY = 'mithila_cart';
+const cartListeners = new Set<() => void>();
+
+function subscribeToCart(listener: () => void) {
+  cartListeners.add(listener);
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === null || e.key === CART_STORAGE_KEY) listener();
+  };
+  window.addEventListener('storage', onStorage);
+  return () => {
+    cartListeners.delete(listener);
+    window.removeEventListener('storage', onStorage);
+  };
+}
+
+function readCartRaw(): string | null {
+  try {
+    return localStorage.getItem(CART_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function getServerCartRaw(): string | null {
+  return null;
+}
+
+function parseCart(raw: string | null): CartItem[] {
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((i): i is CartItem => {
+      if (!i || typeof i !== 'object') return false;
+      const item = i as Partial<CartItem>;
+      return (
+        !!item.product && typeof item.product === 'object' &&
+        item.product.id != null &&
+        typeof item.quantity === 'number' &&
+        item.price_at_time != null && !isNaN(Number(item.price_at_time))
+      );
+    });
+  } catch {
+    return [];
+  }
+}
+
+function updateStoredCart(updater: (prev: CartItem[]) => CartItem[]) {
+  const next = updater(parseCart(readCartRaw()));
+  try {
+    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // storage unavailable
+  }
+  cartListeners.forEach(l => l());
+}
+
+function sanitizeProduct(product: CartItem['product']) {
   return { id: product.id, name: product.name, slug: product.slug, image_url: product.image_url, price: product.price };
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const rawCart = useSyncExternalStore(subscribeToCart, readCartRaw, getServerCartRaw);
+  const cartItems = useMemo(() => parseCart(rawCart), [rawCart]);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [isMounted, setIsMounted] = useState(false);
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem('mithila_cart');
-      if (saved) setCartItems(JSON.parse(saved));
-    } catch(e) {}
-    setIsMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (isMounted) localStorage.setItem('mithila_cart', JSON.stringify(cartItems));
-  }, [cartItems, isMounted]);
+  const setCartItems = updateStoredCart;
 
   const addToCart = (item: CartItem) => {
     const sanitized = { ...item, product: sanitizeProduct(item.product) };
-    setCartItems(prev => {
+    setCartItems((prev: CartItem[]) => {
       const existing = prev.find(i => i.product.id === sanitized.product.id && i.size === sanitized.size);
       if (existing) {
         const newQuantity = Math.min(existing.quantity + sanitized.quantity, 10);
@@ -56,16 +102,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const removeFromCart = (productId: string, size?: string) => {
-    setCartItems(prev => prev.filter(i => !(i.product.id === productId && i.size === size)));
+    setCartItems((prev: CartItem[]) => prev.filter(i => !(i.product.id === productId && i.size === size)));
   };
 
   const updateQuantity = (productId: string, quantity: number, size?: string) => {
     if (quantity <= 0) { removeFromCart(productId, size); return; }
     const newQuantity = Math.min(quantity, 10);
-    setCartItems(prev => prev.map(i => (i.product.id === productId && i.size === size) ? { ...i, quantity: newQuantity } : i));
+    setCartItems((prev: CartItem[]) => prev.map(i => (i.product.id === productId && i.size === size) ? { ...i, quantity: newQuantity } : i));
   };
 
-  const clearCart = () => setCartItems([]);
+  const clearCart = () => setCartItems(() => []);
 
   return (
     <CartContext.Provider value={{ cartItems, isCartOpen, setIsCartOpen, addToCart, removeFromCart, updateQuantity, clearCart }}>

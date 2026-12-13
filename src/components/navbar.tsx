@@ -1,15 +1,28 @@
 "use client"
-import { useState, useMemo, useEffect, useRef } from 'react'
+import { useState, useMemo, useEffect, useRef, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
 import { logout } from '@/app/actions/auth'
 import { getProfile } from '@/app/actions/profile'
 import { Search, ShoppingCart, User, Menu, Wallet } from 'lucide-react'
-import { getProducts } from '@/app/actions/products'
+import { getPublicProducts } from '@/app/actions/products'
 import { useCart } from '@/components/cart-context'
 import { SearchOverlay } from '@/components/search-overlay'
 import { CartDrawer } from '@/components/cart-drawer'
+
+interface NavProduct {
+  id: string;
+  name: string;
+  slug: string;
+  image_url: string;
+  description?: string | null;
+  price: number;
+  is_active?: boolean;
+  sizes?: string[];
+}
+
+const subscribeNoop = () => () => {};
 
 export function Navbar() {
   const pathname = usePathname();
@@ -18,7 +31,7 @@ export function Navbar() {
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [walletBalance, setWalletBalance] = useState<number>(0);
-  const [allProducts, setAllProducts] = useState<any[]>([]);
+  const [allProducts, setAllProducts] = useState<NavProduct[]>([]);
   const { cartItems, isCartOpen, setIsCartOpen } = useCart();
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -46,7 +59,7 @@ export function Navbar() {
         setWalletBalance(0);
       }
     });
-    getProducts().then(res => setAllProducts(res.data || []));
+    getPublicProducts().then(res => setAllProducts(res.data || []));
     return () => subscription.unsubscribe();
   }, [supabase]);
 
@@ -64,15 +77,18 @@ export function Navbar() {
   }, [isProfileDropdownOpen]);
 
   // Close mobile menu on route change
-  useEffect(() => { setIsMobileMenuOpen(false); }, [pathname]);
+  const [lastPathname, setLastPathname] = useState(pathname);
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
+    setIsMobileMenuOpen(false);
+  }
 
   const toggleCart = () => setIsCartOpen(!isCartOpen);
   const toggleSearch = () => setIsSearchOpen(!isSearchOpen);
 
   const cartItemCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
 
-  const [isMounted, setIsMounted] = useState(false);
-  useEffect(() => setIsMounted(true), []);
+  const isMounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
 
   if (pathname?.startsWith('/admin')) return null;
 

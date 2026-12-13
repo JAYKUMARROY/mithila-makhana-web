@@ -1,9 +1,15 @@
 "use client"
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LayoutDashboard, Package, ShoppingBag, Warehouse, LogOut, Users, Truck, Menu, X } from 'lucide-react'
+import { LayoutDashboard, Package, ShoppingBag, Warehouse, LogOut, Users, Truck, Menu, X, Bell, Landmark } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { getUser, logout } from '@/app/actions/auth'
+import { getMyFounder, getInboxCount } from '@/app/actions/founder-ledger'
+
+interface AdminUser {
+  email?: string
+  user_metadata?: { full_name?: string }
+}
 
 export default function AdminLayout({
   children,
@@ -11,28 +17,48 @@ export default function AdminLayout({
   children: React.ReactNode
 }) {
   const pathname = usePathname();
-  const [adminUser, setAdminUser] = useState<any>(null);
+  const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isFounder, setIsFounder] = useState(false);
+  const [pendingRequests, setPendingRequests] = useState(0);
 
   useEffect(() => {
     if (pathname !== '/admin/login') {
       getUser().then(user => {
-        if (user) setAdminUser(user);
+        if (user) setAdminUser(user as AdminUser);
       });
+      // Only founders see the ledger link; the server re-checks on every action.
+      getMyFounder().then(f => setIsFounder(!!f));
     }
   }, [pathname]);
+
+  // Founders: show how many ledger requests wait for their decision, refreshed every minute.
+  useEffect(() => {
+    if (!isFounder) return;
+    let cancelled = false;
+    const load = async () => {
+      if (document.hidden) return;
+      const n = await getInboxCount();
+      if (!cancelled) setPendingRequests(n);
+    };
+    load();
+    const id = setInterval(load, 60_000);
+    return () => { cancelled = true; clearInterval(id); };
+  }, [isFounder, pathname]);
 
   const handleLogout = async () => {
     await logout();
   };
 
-  const navLinks = [
+  const navLinks: { name: string; href: string; icon: typeof LayoutDashboard; badge?: number }[] = [
     { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
     { name: 'Users', href: '/admin/users', icon: Users },
     { name: 'Products', href: '/admin/products', icon: Package },
     { name: 'Orders', href: '/admin/orders', icon: ShoppingBag },
     { name: 'Shipments', href: '/admin/shipments', icon: Truck },
     { name: 'Inventory', href: '/admin/inventory', icon: Warehouse },
+    { name: 'Waitlist', href: '/admin/waitlist', icon: Bell },
+    ...(isFounder ? [{ name: 'Founder Ledger', href: '/admin/founder-ledger', icon: Landmark, badge: pendingRequests }] : []),
   ];
 
   if (pathname === '/admin/login') {
@@ -71,7 +97,7 @@ export default function AdminLayout({
           </div>
         </div>
         
-        <nav className="flex-grow space-y-2 px-3 overflow-y-auto custom-scrollbar overflow-x-hidden">
+        <nav className="flex-grow space-y-2 px-3 overflow-y-auto overflow-x-hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {navLinks.map((link) => {
             const Icon = link.icon;
             const isActive = pathname === link.href;
@@ -87,8 +113,13 @@ export default function AdminLayout({
                 }`}
                 title={link.name}
               >
-                <div className="w-8 h-8 shrink-0 flex items-center justify-center">
+                <div className="relative w-8 h-8 shrink-0 flex items-center justify-center">
                   <Icon className={`w-5 h-5 ${isActive ? 'active-nav-fill' : ''}`} />
+                  {link.badge ? (
+                    <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold-accent px-1 text-[10px] font-bold text-forest-deep" aria-label={`${link.badge} pending`}>
+                      {link.badge}
+                    </span>
+                  ) : null}
                 </div>
                 <span className={`font-label-lg text-label-lg ml-3 transition-opacity duration-300 ${mobileMenuOpen ? 'opacity-100' : 'opacity-0 md:group-hover:opacity-100'}`}>
                   {link.name}

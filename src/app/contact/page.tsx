@@ -1,7 +1,9 @@
 "use client"
 import { Mail, MapPin, Phone } from 'lucide-react'
+import { useToast } from '@/components/toast'
 
 export default function ContactPage() {
+  const { showToast } = useToast();
   return (
     <main className="pt-32 pb-24 bg-cream-bg min-h-screen">
       <div className="max-w-[1000px] mx-auto px-6">
@@ -68,7 +70,7 @@ export default function ContactPage() {
                 <label className="block text-label-sm text-on-surface-variant mb-1">Message</label>
                 <textarea required rows={5} className="w-full px-4 py-3 bg-surface-container-lowest border border-outline-variant/30 rounded-xl focus:ring-2 focus:ring-primary-custom outline-none custom-scrollbar" placeholder="How can we help you?"></textarea>
               </div>
-              <button type="button" className="w-full py-4 bg-forest-deep text-white font-label-lg rounded-xl hover:bg-primary-custom transition-colors shadow-sm" onClick={() => alert('Thanks for contacting us! We will get back to you shortly.')}>
+              <button type="button" className="w-full py-4 bg-forest-deep text-white font-label-lg rounded-xl hover:bg-primary-custom transition-colors shadow-sm" onClick={() => showToast('Thanks for contacting us! We will get back to you shortly.', 'success')}>
                 Send Message
               </button>
             </form>

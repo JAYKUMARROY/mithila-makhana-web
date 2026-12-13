@@ -3,14 +3,41 @@
 import { use, useEffect, useState } from 'react'
 import { getOrderById } from '@/app/actions/orders'
 
+interface OrderItem {
+  price_at_time: number;
+  quantity: number;
+  size?: string;
+  product?: { name?: string } | null;
+}
+
+interface TaxInvoiceOrder {
+  id: string;
+  created_at: string;
+  awb_number?: string;
+  discount_amount?: number;
+  total_amount: number;
+  payment_status?: string;
+  order_items?: OrderItem[];
+  profile?: { email?: string } | null;
+  shipping_address?: {
+    name?: string;
+    address?: string;
+    city?: string;
+    state?: string;
+    zip?: string;
+    pincode?: string;
+    phone?: string;
+  } | null;
+}
+
 export default function TaxInvoicePage({ params }: { params: Promise<{ id: string }> }) {
   const unwrappedParams = use(params);
-  const [order, setOrder] = useState<any>(null);
+  const [order, setOrder] = useState<TaxInvoiceOrder | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     getOrderById(unwrappedParams.id).then(data => {
-      setOrder(data);
+      setOrder(data as TaxInvoiceOrder | null);
       setLoading(false);
       // Give it a second to render the images and layout, then trigger print
       if (data) {
@@ -28,7 +55,7 @@ export default function TaxInvoicePage({ params }: { params: Promise<{ id: strin
     year: 'numeric', month: 'long', day: 'numeric'
   });
 
-  const subtotal = order.order_items?.reduce((acc: number, item: any) => acc + (item.price_at_time * item.quantity), 0) || 0;
+  const subtotal = order.order_items?.reduce((acc: number, item: OrderItem) => acc + (item.price_at_time * item.quantity), 0) || 0;
   const discount = order.discount_amount || 0;
   const shipping = Math.max(0, order.total_amount - subtotal + discount);
   
@@ -101,7 +128,7 @@ export default function TaxInvoicePage({ params }: { params: Promise<{ id: strin
           </tr>
         </thead>
         <tbody>
-          {order.order_items?.map((item: any, i: number) => (
+          {order.order_items?.map((item, i) => (
             <tr key={i} className="border-b border-outline-variant/20">
               <td className="py-4 px-2 text-sm">{i + 1}</td>
               <td className="py-4 px-2 text-sm font-medium">{item.product?.name}</td>

@@ -1,13 +1,31 @@
 'use server'
 
 import { createClient } from '@/utils/supabase/server'
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
 
 import { requireAdmin } from '@/lib/auth'
-import { useWalletBalance } from './wallet'
 import { creditReferrerReward } from './referral'
 
-export async function validateCheckout(items: any[]) {
+interface ProductMetaSize {
+  size?: string;
+  stock?: number | string;
+  price?: number | string;
+  discountedPrice?: number | string;
+}
+
+interface ProductMeta {
+  sizes?: ProductMetaSize[];
+}
+
+interface ShipmozoOrderItem {
+  size?: string;
+  quantity: number;
+  product_id: string;
+  price_at_time: number;
+  product?: { name?: string };
+}
+
+export async function validateCheckout(items: { product_id: string; size?: string; quantity: number }[]) {
   const supabase = await createClient()
   for (const item of items) {
     const { data: product } = await supabase.from('products').select('name, description').eq('id', item.product_id).single();
@@ -23,9 +41,9 @@ export async function validateCheckout(items: any[]) {
         stock = variant.stock;
       } else {
         // Fallback to description JSON meta.sizes
-        let meta: any = {};
-        try { meta = JSON.parse(product.description || '{}') } catch (e) {}
-        const jsonVariant = (meta.sizes || []).find((s: any) => s.size === item.size);
+        let meta: ProductMeta = {};
+        try { meta = JSON.parse(product.description || '{}') } catch {}
+        const jsonVariant = (meta.sizes || []).find((s) => s.size === item.size);
         if (jsonVariant) stock = Number(jsonVariant.stock) || 0;
       }
 
@@ -40,7 +58,7 @@ export async function validateCheckout(items: any[]) {
 
 export async function createOrder(orderData: {
   total_amount: number,
-  shipping_address: any,
+  shipping_address: Record<string, unknown>,
   items: { product_id: string, quantity: number, price_at_time: number, size?: string }[],
   payment_method?: string,
   wallet_amount?: number
@@ -51,6 +69,28 @@ export async function createOrder(orderData: {
 
   if (!orderData.items || orderData.items.length === 0) return { error: 'No items in order' }
   if (orderData.total_amount <= 0) return { error: 'Invalid order total' }
+
+  // Server-side validation of the shipping address. The client validates too,
+  // but server actions can be invoked directly, so never trust the client.
+  const addr = orderData.shipping_address || {}
+  const pincode = String(addr.zip ?? addr.pincode ?? '').trim()
+  const phone = String(addr.phone ?? '').replace(/\D/g, '')
+  if (!String(addr.name ?? '').trim()) return { error: 'Shipping name is required' }
+  if (!String(addr.address ?? '').trim()) return { error: 'Shipping address is required' }
+  if (!String(addr.city ?? '').trim()) return { error: 'Shipping city is required' }
+  if (!/^\d{6}$/.test(pincode)) return { error: 'A valid 6-digit PIN code is required' }
+  if (!/^\d{10}$/.test(phone)) return { error: 'A valid 10-digit phone number is required' }
+
+  // Validate each line item: quantity must be a sane positive integer and the
+  // product id must be present. Prevents zero/negative/fractional/huge values.
+  for (const item of orderData.items) {
+    if (!item.product_id || typeof item.product_id !== 'string') {
+      return { error: 'Invalid product in order' }
+    }
+    if (!Number.isInteger(item.quantity) || item.quantity <= 0 || item.quantity > 100) {
+      return { error: 'Invalid quantity for an item in your order' }
+    }
+  }
 
   // Prepare enriched items and calculate server-side total
   const enrichedItems = [];
@@ -71,9 +111,9 @@ export async function createOrder(orderData: {
         stock = variant.stock;
         price = Number(variant.price);
       } else {
-        let meta: any = {};
-        try { meta = JSON.parse(product.description || '{}') } catch (e) {}
-        const jsonVariant = (meta.sizes || []).find((s: any) => s.size === item.size);
+        let meta: ProductMeta = {};
+        try { meta = JSON.parse(product.description || '{}') } catch {}
+        const jsonVariant = (meta.sizes || []).find((s) => s.size === item.size);
         if (jsonVariant) {
           stock = Number(jsonVariant.stock) || 0;
           price = Number(jsonVariant.discountedPrice || jsonVariant.price);
@@ -92,28 +132,23 @@ export async function createOrder(orderData: {
       enrichedItems.push({ ...item, name: product.name, price_at_time: Number(product.price), isJsonVariant: false });
     }
   }
-  // Handle Wallet Discount
+  // Handle Wallet Discount (intended amount; the real spend is verified
+  // atomically below via the spend_wallet_balance RPC).
   let discountAmount = 0;
   if (orderData.wallet_amount && orderData.wallet_amount > 0 && calculatedTotal >= 349) {
     const maxWallet = Math.floor(calculatedTotal * 0.7);
     const requestedWallet = Math.min(orderData.wallet_amount, maxWallet);
-    
-    // STRICT VERIFICATION: Fetch actual wallet balance before proceeding
+
+    // Best-effort balance read for computing the displayed total. The
+    // authoritative deduction happens atomically after the order is created.
     const { data: profile } = await supabase.from('profiles').select('wallet_balance').eq('id', user.id).single();
     const actualBalance = profile?.wallet_balance || 0;
-    
+
     discountAmount = Math.min(requestedWallet, actualBalance);
     calculatedTotal -= discountAmount;
   }
 
   orderData.total_amount = calculatedTotal;
-
-  // Sync profile data
-  await supabase.from('profiles').update({
-    email: user.email,
-    phone: orderData.shipping_address.phone,
-    city: orderData.shipping_address.city
-  }).eq('id', user.id)
 
   const isCOD = orderData.payment_method === 'COD';
 
@@ -131,7 +166,10 @@ export async function createOrder(orderData: {
     .select()
     .single()
 
-  if (orderError) return { error: orderError.message }
+  if (orderError) {
+    console.error('Failed to create order:', orderError.message)
+    return { error: 'Could not place your order. Please try again.' }
+  }
 
   const itemsToInsert = enrichedItems.map(item => ({
     order_id: order.id,
@@ -145,31 +183,70 @@ export async function createOrder(orderData: {
   const { error: itemsError } = await supabase.from('order_items').insert(itemsToInsert)
   if (itemsError) {
     await supabase.from('orders').delete().eq('id', order.id)
-    return { error: itemsError.message }
+    console.error('Failed to insert order items:', itemsError.message)
+    return { error: 'Could not place your order. Please try again.' }
   }
 
-  // Deduct stock per size after successful insert
+  // Atomically decrement stock per size. Track successful decrements so we can
+  // compensate (restore) if a later item fails, preventing oversell.
+  const decremented: { item: typeof enrichedItems[number] }[] = [];
+  let stockError: string | null = null;
+
   for (const item of enrichedItems) {
     if (!item.size) continue;
-    
-    if (item.isJsonVariant) {
-      const { data: product } = await supabase.from('products').select('description').eq('id', item.product_id).single();
-      if (product) {
-        let meta: any = {};
-        try { meta = JSON.parse(product.description || '{}') } catch (e) {}
-        if (meta.sizes) {
-          const sizeIndex = meta.sizes.findIndex((s: any) => s.size === item.size);
-          if (sizeIndex !== -1) {
-            meta.sizes[sizeIndex].stock = Math.max(0, (Number(meta.sizes[sizeIndex].stock) || 0) - item.quantity);
-            await supabase.from('products').update({ description: JSON.stringify(meta) }).eq('id', item.product_id);
-          }
-        }
+
+    const rpcName = item.isJsonVariant ? 'decrement_json_variant_stock' : 'decrement_variant_stock';
+    const { data: ok, error: rpcErr } = await supabase.rpc(rpcName, {
+      p_product_id: item.product_id,
+      p_size: item.size,
+      p_quantity: item.quantity
+    });
+
+    if (rpcErr || ok !== true) {
+      stockError = `Sorry, ${item.name} (${item.size}) just went out of stock.`;
+      break;
+    }
+    decremented.push({ item });
+  }
+
+  if (stockError) {
+    // Roll back any stock we already decremented, then remove the order.
+    for (const { item } of decremented) {
+      const restoreName = item.isJsonVariant ? 'restore_json_variant_stock' : 'restore_variant_stock';
+      await supabase.rpc(restoreName, {
+        p_product_id: item.product_id,
+        p_size: item.size,
+        p_quantity: item.quantity
+      });
+    }
+    await supabase.from('order_items').delete().eq('order_id', order.id);
+    await supabase.from('orders').delete().eq('id', order.id);
+    return { error: stockError };
+  }
+
+  // Atomically deduct wallet balance if used. If this fails, roll back stock
+  // and the order so the customer is never charged a discount that wasn't
+  // actually debited.
+  if (discountAmount > 0) {
+    const { error: walletErr } = await supabase.rpc('spend_wallet_balance', {
+      p_user_id: user.id,
+      p_amount: discountAmount,
+      p_order_id: order.id
+    });
+
+    if (walletErr) {
+      console.error('Wallet deduction failed, rolling back order:', walletErr.message)
+      for (const { item } of decremented) {
+        const restoreName = item.isJsonVariant ? 'restore_json_variant_stock' : 'restore_variant_stock';
+        await supabase.rpc(restoreName, {
+          p_product_id: item.product_id,
+          p_size: item.size,
+          p_quantity: item.quantity
+        });
       }
-    } else {
-      const { data: variant } = await supabase.from('product_variants').select('stock').eq('product_id', item.product_id).eq('size', item.size).single();
-      if (variant) {
-        await supabase.from('product_variants').update({ stock: Math.max(0, variant.stock - item.quantity) }).eq('product_id', item.product_id).eq('size', item.size);
-      }
+      await supabase.from('order_items').delete().eq('order_id', order.id);
+      await supabase.from('orders').delete().eq('id', order.id);
+      return { error: 'Could not apply wallet balance. Please try again.' };
     }
   }
 
@@ -182,20 +259,16 @@ export async function createOrder(orderData: {
     transaction_id: isCOD ? '' : `TXN-${crypto.randomUUID()}`,
     payment_method: isCOD ? 'COD' : 'SIMULATED'
   })
-  
+
   if (paymentError) {
     console.error('Failed to create payment record:', paymentError.message)
-  }
-
-  // Deduct wallet balance if used
-  if (discountAmount > 0) {
-    await useWalletBalance(discountAmount, order.id, calculatedTotal + discountAmount);
   }
 
   // Removed auto-push to Shipmozo; this is now handled during Order Confirmation.
 
   revalidatePath('/order-history')
   revalidatePath('/admin/orders')
+  revalidateTag('products', 'max')
   return { data: order }
 }
 
@@ -236,7 +309,7 @@ export async function getAllOrders() {
 
   const { data } = await supabase
     .from('orders')
-    .select(`*, profile:profiles (name, email)`)
+    .select(`*, profile:profiles (name, email), order_items (*, product:products (name))`)
     .order('created_at', { ascending: false })
 
   return data || []
@@ -249,14 +322,17 @@ export async function updateOrderStatus(id: string, status: string) {
   const validStatuses = ['PENDING', 'PROCESSING', 'CONFIRMED', 'SHIPPED', 'DELIVERED', 'CANCELLED']
   if (!validStatuses.includes(status)) return { error: 'Invalid status' }
 
-  const updateData: any = { status }
+  const updateData: Record<string, string> = { status }
   const now = new Date().toISOString()
   if (status === 'CONFIRMED') updateData.confirmed_at = now
   if (status === 'SHIPPED') updateData.shipped_at = now
   if (status === 'DELIVERED') updateData.delivered_at = now
 
   const { error: updateError } = await supabase.from('orders').update(updateData).eq('id', id)
-  if (updateError) return { error: updateError.message }
+  if (updateError) {
+    console.error('updateOrderStatus failed:', updateError.message)
+    return { error: 'Could not update order status.' }
+  }
   
   if (status === 'DELIVERED') {
     try {
@@ -280,7 +356,7 @@ export async function updateOrderStatus(id: string, status: string) {
 }
 
 export async function pushOrderToShipmozo(orderId: string) {
-  const { error, supabase, user } = await requireAdmin()
+  const { error, supabase } = await requireAdmin()
   if (error) return { error }
 
   const { data: order, error: orderError } = await supabase
@@ -298,7 +374,7 @@ export async function pushOrderToShipmozo(orderId: string) {
 
   try {
     let totalWeight = 0;
-    const shipmozoItems = order.order_items.map((item: any) => {
+    const shipmozoItems = order.order_items.map((item: ShipmozoOrderItem) => {
       let weight = 300; // default
       if (item.size === '50g') weight = 100;
       if (item.size === '100g') weight = 150;
@@ -362,8 +438,8 @@ export async function pushOrderToShipmozo(orderId: string) {
     } else {
       return { error: smData.message || 'Failed to push to Shipmozo' };
     }
-  } catch (err: any) {
-    return { error: err.message };
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : String(err) };
   }
 }
 
@@ -377,7 +453,10 @@ export async function markLabelsAsPrinted(orderIds: string[]) {
     .update({ label_printed: true })
     .in('id', orderIds);
     
-  if (updateError) return { error: updateError.message };
+  if (updateError) {
+    console.error('markLabelsAsPrinted failed:', updateError.message)
+    return { error: 'Could not update labels.' }
+  }
   
   revalidatePath('/admin/shipments');
   return { data: true };

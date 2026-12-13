@@ -1,11 +1,14 @@
 "use client"
-import { useState, useEffect, Suspense } from 'react'
+import { useState, useEffect, useCallback, useRef, Suspense } from 'react'
+import Image from 'next/image'
 import { useSearchParams } from 'next/navigation'
 import { login, signup } from '@/app/actions/auth'
 import { validateReferralCode } from '@/app/actions/referral'
 import { CheckCircle, XCircle } from 'lucide-react'
+import { useToast } from '@/components/toast'
 
 function LoginContent() {
+  const { showToast } = useToast();
   const [isLogin, setIsLogin] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -19,34 +22,40 @@ function LoginContent() {
   const [refValid, setRefValid] = useState<boolean | null>(null);
   const [refMsg, setRefMsg] = useState('');
 
-  useEffect(() => {
-    if (urlRef) validateRef(urlRef);
-  }, [urlRef]);
+  const validateSeq = useRef(0);
 
-  const validateRef = async (code: string) => {
+  const validateRef = useCallback(async (code: string) => {
+    const seq = ++validateSeq.current;
     if (!code || code.length < 5) {
       setRefValid(null);
       setRefMsg('');
+      setIsValidatingRef(false);
       return;
     }
     setIsValidatingRef(true);
-    const res = await validateReferralCode(code);
-    if (res.valid) {
-      setRefValid(true);
-      setRefMsg(`Referred by ${res.referrerName}`);
-    } else {
+    try {
+      const res = await validateReferralCode(code);
+      if (seq !== validateSeq.current) return;
+      if (res.valid) {
+        setRefValid(true);
+        setRefMsg(`Referred by ${res.referrerName}`);
+      } else {
+        setRefValid(false);
+        setRefMsg(res.error || 'Invalid code');
+      }
+    } catch {
+      if (seq !== validateSeq.current) return;
       setRefValid(false);
-      setRefMsg(res.error || 'Invalid code');
+      setRefMsg('Could not validate code');
+    } finally {
+      if (seq === validateSeq.current) setIsValidatingRef(false);
     }
-    setIsValidatingRef(false);
-  };
+  }, []);
 
   useEffect(() => {
-    if (referralCode === urlRef) return;
-    const timer = setTimeout(() => validateRef(referralCode), 500);
+    const timer = setTimeout(() => validateRef(referralCode), referralCode === urlRef ? 0 : 500);
     return () => clearTimeout(timer);
-  }, [referralCode, urlRef]);
-
+  }, [referralCode, urlRef, validateRef]);
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
@@ -82,12 +91,12 @@ function LoginContent() {
         <div className="hidden md:block w-1/2 relative bg-forest-deep overflow-hidden">
           <div className="absolute inset-0 opacity-40 mix-blend-overlay">
             <div className="absolute inset-0 bg-gradient-to-t from-forest-deep via-transparent to-transparent z-10"></div>
-            <img className="w-full h-full object-cover" alt="Makhana background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCWBVJx2MdA2fS_DSyPkiRYLhSIXaNTQcHc0mhePDzPt_3KeAZznUyLF31C7qyccIM1Q4Wv4zlPbOSAKYMqdDWA1PI3M7Wt4T9lCGNNdo7V1DWWDTVQEKZbqHaqXMTP_eJKpc8rQib0h9iAKko-fLdvbgvfKvkQeNtAcqzxXMtAbyzaUiQ7oUejdlzlNbeVdud6_EQgbZ9wfFKaaUdJmPrSxI4iJrSgEVK4CXDDeAvnPmkM7CI_QgGHjkLVXU_mbazHOBg24mJBQ_fu" />
+            <Image fill sizes="50vw" className="object-cover" alt="Makhana background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCWBVJx2MdA2fS_DSyPkiRYLhSIXaNTQcHc0mhePDzPt_3KeAZznUyLF31C7qyccIM1Q4Wv4zlPbOSAKYMqdDWA1PI3M7Wt4T9lCGNNdo7V1DWWDTVQEKZbqHaqXMTP_eJKpc8rQib0h9iAKko-fLdvbgvfKvkQeNtAcqzxXMtAbyzaUiQ7oUejdlzlNbeVdud6_EQgbZ9wfFKaaUdJmPrSxI4iJrSgEVK4CXDDeAvnPmkM7CI_QgGHjkLVXU_mbazHOBg24mJBQ_fu" />
           </div>
           <div className="absolute inset-0 flex flex-col justify-end p-12 z-20">
             <h2 className="font-display-lg text-display-lg text-white mb-4">Taste the Heritage</h2>
             <p className="font-body-lg text-body-lg text-secondary-fixed max-w-sm">
-              Experience the nutritional richness of Mithila's finest GI-tagged superfood, delivered from the heart of Bihar to your doorstep.
+              Experience the nutritional richness of Mithila&apos;s finest GI-tagged superfood, delivered from the heart of Bihar to your doorstep.
             </p>
             <div className="mt-8 flex items-center gap-2">
               <div className="w-12 h-px bg-gold-accent"></div>
@@ -134,7 +143,7 @@ function LoginContent() {
               <div>
                 <div className="flex justify-between items-center mb-2">
                   <label className="block font-label-lg text-on-surface-variant" htmlFor="password">Password</label>
-                  <button type="button" className="text-label-sm text-primary-custom hover:text-gold-accent transition-colors" onClick={() => alert('Password reset link sent to your email.')}>Forgot Password?</button>
+                  <button type="button" className="text-label-sm text-primary-custom hover:text-gold-accent transition-colors" onClick={() => showToast('Password reset link sent to your email.', 'success')}>Forgot Password?</button>
                 </div>
                 <input name="password" required minLength={6} title="Password must be at least 6 characters long" className="w-full px-4 py-3 bg-cream-bg border-0 border-b-2 border-outline-variant focus:border-gold-accent focus:ring-0 transition-colors text-charcoal-text placeholder:text-outline font-body-md outline-none" id="password" placeholder="••••••••" type="password" />
               </div>
@@ -163,7 +172,7 @@ function LoginContent() {
             </div>
             
             <p className="mt-8 text-center font-body-md text-on-surface-variant">
-              Don't have an account? 
+              Don&apos;t have an account? 
               <button className="text-forest-deep font-bold hover:text-gold-accent underline underline-offset-4 transition-colors ml-1" onClick={() => { setIsLogin(false); setError(null); }}>Sign Up</button>
             </p>
           </div>

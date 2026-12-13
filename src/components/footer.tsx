@@ -49,7 +49,7 @@ export function Footer() {
             </div>
             
             <p className="font-body-md text-lg text-white/70 max-w-md leading-relaxed">
-              Bringing the world's most nutritious, GI-tagged superfood from the sacred ponds of Bihar directly to global kitchens.
+              Bringing the world&apos;s most nutritious, GI-tagged superfood from the sacred ponds of Bihar directly to global kitchens.
             </p>
             
             <div className="flex gap-4">

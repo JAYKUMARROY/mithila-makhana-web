@@ -1,6 +1,7 @@
-import { Metadata, ResolvingMetadata } from 'next'
+import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
 import { ArrowLeft, Calendar, Clock } from 'lucide-react'
 import { ShareButtons } from '@/components/share-buttons'
 import { blogPosts } from '@/lib/blog-data'
@@ -9,10 +10,7 @@ type Props = {
   params: Promise<{ slug: string }>
 }
 
-export async function generateMetadata(
-  { params }: Props,
-  parent: ResolvingMetadata
-): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const resolvedParams = await params
   const post = blogPosts.find((p) => p.slug === resolvedParams.slug)
   
@@ -88,11 +86,13 @@ export default async function BlogPostPage({ params }: Props) {
         </header>
 
         {/* Beautiful Contained Image */}
-        <div className="w-full aspect-[16/9] rounded-3xl overflow-hidden shadow-lg mb-16 border border-outline-variant/30">
-          <img 
-            src={post.image} 
-            alt={post.title} 
-            className="w-full h-full object-cover"
+        <div className="relative w-full aspect-[16/9] rounded-3xl overflow-hidden shadow-lg mb-16 border border-outline-variant/30">
+          <Image
+            src={post.image}
+            alt={post.title}
+            fill
+            sizes="(max-width: 768px) 100vw, 800px"
+            className="object-cover"
           />
         </div>
 

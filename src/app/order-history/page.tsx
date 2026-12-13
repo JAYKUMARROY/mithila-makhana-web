@@ -2,16 +2,34 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
-import { Package, Truck, CheckCircle2, ChevronRight, Download, Eye, FileText } from 'lucide-react'
+import { Package, Truck, CheckCircle2, ChevronRight, Eye, FileText } from 'lucide-react'
 import { getUserOrders } from '@/app/actions/orders'
 import { useCart } from '@/components/cart-context'
 
+interface OrderItem {
+  id?: string;
+  quantity: number;
+  product_id: string;
+  price_at_time: number;
+  size?: string;
+  product?: { name: string; slug?: string; image_url: string } | null;
+}
+
+interface Order {
+  id: string;
+  created_at: string;
+  discount_amount: number;
+  total_amount: number;
+  status: string;
+  order_items?: OrderItem[];
+}
+
 export default function OrderHistory() {
-  const [orders, setOrders] = useState<any[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const { addToCart } = useCart();
 
-  const handleBuyAgain = (item: any) => {
+  const handleBuyAgain = (item: OrderItem) => {
     if (!item.product) return;
     addToCart({
       product: {
@@ -51,7 +69,7 @@ export default function OrderHistory() {
             <div className="text-center py-12 bg-white rounded-2xl border border-outline-variant/30">
               <Package className="w-12 h-12 text-on-surface-variant mx-auto mb-4" />
               <h3 className="font-headline-md text-forest-deep mb-2">No orders found</h3>
-              <p className="text-on-surface-variant mb-6">Looks like you haven't placed any orders yet.</p>
+              <p className="text-on-surface-variant mb-6">Looks like you haven&apos;t placed any orders yet.</p>
               <Link href="/shop" className="px-6 py-3 bg-forest-deep text-white font-label-lg rounded-lg hover:bg-primary-custom transition-colors">Start Shopping</Link>
             </div>
           )}
@@ -108,10 +126,10 @@ export default function OrderHistory() {
 
                 {/* Items List */}
                 <div className="space-y-6">
-                  {order.order_items?.map((item: any) => (
+                  {order.order_items?.map((item: OrderItem) => (
                     <div key={item.id} className="flex gap-6 items-center">
                       <div className="w-20 h-20 md:w-24 md:h-24 bg-surface-container-low rounded-xl overflow-hidden border border-outline-variant/10 shrink-0 relative">
-                        <Image fill sizes="96px" src={item.product?.image_url || '/product-placeholder.svg'} alt={item.product?.name} className="w-full h-full object-cover" />
+                        <Image fill sizes="96px" src={item.product?.image_url || '/product-placeholder.svg'} alt={item.product?.name ?? ''} className="w-full h-full object-cover" />
                       </div>
                       <div className="flex-1">
                         <Link href="/shop" className="font-label-lg text-forest-deep text-lg hover:text-primary-custom transition-colors block mb-1">

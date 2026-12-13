@@ -16,10 +16,10 @@ export default function TermsPage() {
           <p>By accessing or using our website, you agree to be bound by these Terms of Service and all applicable laws and regulations.</p>
           
           <h2 className="font-headline-md text-2xl text-forest-deep mt-8">2. Use License</h2>
-          <p>Permission is granted to temporarily download one copy of the materials on Mithila Makhana's website for personal, non-commercial transitory viewing only.</p>
+          <p>Permission is granted to temporarily download one copy of the materials on Mithila Makhana&apos;s website for personal, non-commercial transitory viewing only.</p>
           
           <h2 className="font-headline-md text-2xl text-forest-deep mt-8">3. Disclaimer</h2>
-          <p>The materials on Mithila Makhana's website are provided on an 'as is' basis. Mithila Makhana makes no warranties, expressed or implied, and hereby disclaims and negates all other warranties.</p>
+          <p>The materials on Mithila Makhana&apos;s website are provided on an &apos;as is&apos; basis. Mithila Makhana makes no warranties, expressed or implied, and hereby disclaims and negates all other warranties.</p>
           
           <h2 className="font-headline-md text-2xl text-forest-deep mt-8">4. Governing Law</h2>
           <p>These terms and conditions are governed by and construed in accordance with the laws of India and you irrevocably submit to the exclusive jurisdiction of the courts in Bihar.</p>

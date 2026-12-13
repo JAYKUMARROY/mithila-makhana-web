@@ -9,7 +9,7 @@ export function ContactUs() {
           <div className="text-white">
             <h2 className="font-headline-lg text-headline-lg text-primary-fixed mb-6">Start a Conversation</h2>
             <p className="text-primary-fixed-dim/80 mb-10 font-body-lg">
-              Whether you're interested in wholesale, have a question about our process, or just want to say hello, we'd love to hear from you.
+              Whether you&apos;re interested in wholesale, have a question about our process, or just want to say hello, we&apos;d love to hear from you.
             </p>
             <div className="space-y-6">
               <div className="flex items-center gap-4">

@@ -4,7 +4,16 @@ import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { SearchIcon, X, ArrowRight } from 'lucide-react'
 
-export function SearchOverlay({ isOpen, onClose, allProducts }: { isOpen: boolean, onClose: () => void, allProducts: any[] }) {
+interface SearchProduct {
+  id: string;
+  name: string;
+  slug: string;
+  image_url?: string | null;
+  description?: string | null;
+  price: number;
+}
+
+export function SearchOverlay({ isOpen, onClose, allProducts }: { isOpen: boolean, onClose: () => void, allProducts: SearchProduct[] }) {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
 

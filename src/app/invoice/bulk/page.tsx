@@ -33,7 +33,7 @@ export default function BulkInvoicePage() {
           const blob = new Blob([byteArray], { type: 'application/pdf' });
           const url = URL.createObjectURL(blob);
           setPdfUrl(url);
-        } catch (err) {
+        } catch {
           setError('Failed to parse the bulk PDF label.');
         }
       } else {

@@ -1,7 +1,6 @@
 'use server'
 
-import { requireAdmin } from '@/lib/auth';
-import { createClient } from '@/utils/supabase/server';
+import { requireAdmin, requireUser, isAdmin } from '@/lib/auth';
 
 const BASE_URL = 'https://shipping-api.com/app/api/v1';
 
@@ -35,13 +34,36 @@ export async function checkPincodeServiceability(deliveryPincode: string) {
     } else {
       return { success: false, message: data.message || 'Not serviceable', serviceable: false };
     }
-  } catch (err: any) {
-    return { success: false, message: err.message };
+  } catch (err) {
+    return { success: false, message: err instanceof Error ? err.message : String(err) };
   }
 }
 
 export async function getOrderLabel(awbNumber: string) {
   if (!awbNumber) return { success: false, message: 'No AWB Number assigned' };
+
+  // AuthN: must be logged in. AuthZ: admins can fetch any label; regular
+  // users may only fetch labels for AWBs that belong to their own orders.
+  const { error: authError, supabase, user } = await requireUser();
+  if (authError || !user) return { success: false, message: 'Unauthorized' };
+
+  // Support a single AWB or a comma-separated list (bulk printing).
+  const awbList = awbNumber.split(',').map(a => a.trim()).filter(Boolean);
+  if (awbList.length === 0) return { success: false, message: 'No AWB Number assigned' };
+
+  if (!isAdmin(user)) {
+    // Verify every requested AWB maps to an order owned by this user.
+    const { data: ownedOrders } = await supabase
+      .from('orders')
+      .select('awb_number')
+      .eq('user_id', user.id)
+      .in('awb_number', awbList);
+
+    const ownedAwbs = new Set((ownedOrders || []).map(o => o.awb_number));
+    const allOwned = awbList.every(a => ownedAwbs.has(a));
+    if (!allOwned) return { success: false, message: 'Unauthorized' };
+  }
+
   try {
     const res = await fetch(`${BASE_URL}/get-order-label/${awbNumber}`, {
       method: 'GET',
@@ -59,13 +81,13 @@ export async function getOrderLabel(awbNumber: string) {
     } else {
     return { success: false, message: data.message || 'Label not generated yet' };
     }
-  } catch (err: any) {
-    return { success: false, message: err.message };
+  } catch (err) {
+    return { success: false, message: err instanceof Error ? err.message : String(err) };
   }
 }
 
 export async function syncOrderAwb(dbOrderId: string, shipmozoOrderId: string) {
-  const { error } = await requireAdmin();
+  const { error, supabase } = await requireAdmin();
   if (error) return { success: false, message: error };
 
   try {
@@ -86,9 +108,8 @@ export async function syncOrderAwb(dbOrderId: string, shipmozoOrderId: string) {
       const awbNumber = orderData?.awb_number || orderData?.awb_code || orderData?.tracking_number;
       
       if (awbNumber) {
-        // We need to update our DB! We use the admin client or import createClient here
-        const supabase = await createClient();
-        
+        // Use the admin (service-role) client from requireAdmin so the
+        // update is not silently blocked/altered by RLS.
         await supabase.from('orders').update({
           awb_number: awbNumber,
           status: 'SHIPPED',
@@ -102,8 +123,8 @@ export async function syncOrderAwb(dbOrderId: string, shipmozoOrderId: string) {
     } else {
       return { success: false, message: data.message || 'Error fetching order details' };
     }
-  } catch (err: any) {
-    return { success: false, message: err.message };
+  } catch (err) {
+    return { success: false, message: err instanceof Error ? err.message : String(err) };
   }
 }
 
@@ -147,8 +168,8 @@ export async function calculateShippingRate(params: {
     } else {
       return { success: false, message: data.message || 'Error calculating rate' };
     }
-  } catch (err: any) {
-    return { success: false, message: err.message };
+  } catch (err) {
+    return { success: false, message: err instanceof Error ? err.message : String(err) };
   }
 }
 
@@ -169,8 +190,8 @@ export async function fetchShipmozoTracking(awb_number: string) {
     
     const data = await res.json();
     return { success: data.result === "1", data };
-  } catch (err: any) {
+  } catch (err) {
     console.error('Shipmozo tracking error:', err);
-    return { success: false, message: err.message || 'An error occurred while fetching tracking data' };
+    return { success: false, message: (err instanceof Error && err.message) || 'An error occurred while fetching tracking data' };
   }
 }

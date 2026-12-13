@@ -1,33 +1,129 @@
 "use client"
 import { useState, useEffect } from 'react'
-import { Plus, Search, FilterX, Edit, Trash2, X, Upload, PackageSearch, Package, Image as ImageIcon } from 'lucide-react'
-import { getProducts, addProduct, deleteProduct, updateProduct, deleteStorageImage } from '@/app/actions/products'
-import { ConfirmationDialog } from '@/components/ui/confirmation-dialog'
+import { Plus, Search, FilterX, Edit, Trash2, X, Upload, PackageSearch, Package, Image as ImageIcon, Eye, EyeOff } from 'lucide-react'
+import { getProducts, addProduct, updateProduct, deleteStorageImage } from '@/app/actions/products'
+import { useToast } from '@/components/toast'
+
+interface SizeRow {
+  size: string
+  price: string
+  discountedPrice: string
+  stock: string
+}
+
+interface Nutrition {
+  servingSize: string
+  calories: string
+  protein: string
+  carbohydrate: string
+  fiber: string
+  fat: string
+}
+
+interface ProductForm {
+  name: string
+  sku: string
+  category: string
+  sizes: SizeRow[]
+  status: string
+  nutrition: Nutrition
+  image_url: string
+  images: string[]
+}
+
+interface ProductRow extends ProductForm {
+  id: string | number
+  price?: number
+}
+
+interface ProductMeta {
+  sku?: string
+  category?: string
+  sizes?: { size: string; price?: number | string; discountedPrice?: string; stock?: number | string }[]
+  nutrition?: Nutrition
+  images?: string[]
+}
+
+interface RawProduct {
+  id: string
+  name: string
+  sku?: string
+  description?: string
+  short_description?: string
+  price?: number
+  stock_quantity?: number
+  is_active?: boolean
+  image_url?: string
+  variants?: { size: string; price?: number; stock_quantity?: number }[]
+}
+
+const DEFAULT_NUTRITION: Nutrition = {
+  servingSize: "100g",
+  calories: "347 kcal",
+  protein: "9g",
+  carbohydrate: "77g",
+  fiber: "0.6g",
+  fat: "0.1g"
+};
+
+async function loadProducts(): Promise<ProductRow[]> {
+  const { data } = await getProducts();
+  return ((data || []) as RawProduct[]).map((p): ProductRow => {
+    let meta: ProductMeta = {};
+    try { meta = JSON.parse(p.description || '{}') } catch {}
+
+    let mappedSizes: SizeRow[] = [];
+    if (meta.sizes && meta.sizes.length > 0) {
+      mappedSizes = meta.sizes.map((s) => ({
+        size: s.size,
+        price: s.price?.toString() || "0",
+        discountedPrice: s.discountedPrice || "",
+        stock: s.stock?.toString() || "0"
+      }));
+    } else if (p.variants && p.variants.length > 0) {
+      mappedSizes = p.variants.map((v) => ({
+        size: v.size,
+        price: v.price?.toString() || "0",
+        discountedPrice: "",
+        stock: v.stock_quantity?.toString() || "0"
+      }));
+    } else {
+      mappedSizes = [{ size: "250g", price: p.price?.toString() || "", discountedPrice: "", stock: p.stock_quantity?.toString() || "0" }];
+    }
+
+    return {
+      id: p.id,
+      name: p.name,
+      sku: p.sku || meta.sku || `SKU-${p.id.substring(0, 4)}`,
+      category: p.short_description || meta.category || 'Raw Makhana',
+      price: p.price,
+      sizes: mappedSizes,
+      nutrition: meta.nutrition || DEFAULT_NUTRITION,
+      status: p.is_active ? 'Active' : 'Draft',
+      image_url: p.image_url || '/product-placeholder.svg',
+      images: meta.images || (p.image_url ? [p.image_url] : [])
+    }
+  });
+}
 
 export default function ProductManagement() {
+  const { showToast } = useToast();
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
-  const initialProductState = {
+  const initialProductState: ProductForm = {
     name: "",
     sku: "",
     category: "Raw Makhana",
-    sizes: [{ size: "250g", price: "", discountedPrice: "", stock: "0" }] as any[],
+    sizes: [{ size: "250g", price: "", discountedPrice: "", stock: "0" }],
     status: "Active",
-    nutrition: {
-      servingSize: "100g",
-      calories: "347 kcal",
-      protein: "9g",
-      carbohydrate: "77g",
-      fiber: "0.6g",
-      fat: "0.1g"
-    },
+    nutrition: DEFAULT_NUTRITION,
     image_url: "",
     images: [] as string[]
   };
 
   const [newProduct, setNewProduct] = useState(initialProductState);
-  const [editingProduct, setEditingProduct] = useState({ id: 0, ...initialProductState });
+  const [editingProduct, setEditingProduct] = useState<ProductRow>({ id: 0, ...initialProductState });
   const [localImages, setLocalImages] = useState<{ url?: string, file?: File }[]>([]);
   const [uploading, setUploading] = useState(false);
 
@@ -39,60 +135,27 @@ export default function ProductManagement() {
     };
   }, [localImages]);
 
-  const [products, setProducts] = useState<any[]>([]);
+  const [products, setProducts] = useState<ProductRow[]>([]);
   const [loading, setLoading] = useState(true);
-  const [productToDelete, setProductToDelete] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadProducts().then(items => {
+      if (cancelled) return;
+      setProducts(items);
+      setLoading(false);
+    });
+    return () => { cancelled = true };
+  }, []);
+
+  const fetchProducts = async () => {
+    setProducts(await loadProducts());
+  };
 
   // Filter States
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All Categories');
   const [statusFilter, setStatusFilter] = useState('All Statuses');
-
-  useEffect(() => {
-    fetchProducts();
-  }, []);
-
-  const fetchProducts = async () => {
-    const { data } = await getProducts();
-    const parsedData = (data || []).map((p: any) => {
-      let meta: any = {};
-      try { meta = JSON.parse(p.description || '{}') } catch (e) {}
-      
-      let mappedSizes = [];
-      if (meta.sizes && meta.sizes.length > 0) {
-        mappedSizes = meta.sizes.map((s: any) => ({
-          size: s.size,
-          price: s.price?.toString() || "0",
-          discountedPrice: s.discountedPrice || "",
-          stock: s.stock?.toString() || "0"
-        }));
-      } else if (p.variants && p.variants.length > 0) {
-        mappedSizes = p.variants.map((v: any) => ({
-          size: v.size,
-          price: v.price?.toString() || "0",
-          discountedPrice: "",
-          stock: v.stock_quantity?.toString() || "0"
-        }));
-      } else {
-        mappedSizes = [{ size: "250g", price: p.price?.toString() || "", discountedPrice: "", stock: p.stock_quantity?.toString() || "0" }];
-      }
-
-      return {
-        id: p.id,
-        name: p.name,
-        sku: p.sku || meta.sku || `SKU-${p.id.substring(0, 4)}`,
-        category: p.short_description || meta.category || 'Raw Makhana',
-        price: p.price,
-        sizes: mappedSizes,
-        nutrition: meta.nutrition || initialProductState.nutrition,
-        status: p.is_active ? 'Active' : 'Draft',
-        image_url: p.image_url || '/product-placeholder.svg',
-        images: meta.images || (p.image_url ? [p.image_url] : [])
-      }
-    });
-    setProducts(parsedData);
-    setLoading(false);
-  }
 
   const uploadImage = async (file: File) => {
     const formData = new FormData();
@@ -107,10 +170,30 @@ export default function ProductManagement() {
 
   const handleAddProduct = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newProduct.name || !newProduct.sku || newProduct.sizes.length === 0 || !newProduct.sizes[0].price) return;
+    if (!newProduct.name || !newProduct.sku || newProduct.sizes.length === 0) return;
+
+    if (localImages.length === 0 && !newProduct.image_url) {
+      showToast("At least one product image is compulsory.", 'error');
+      return;
+    }
+    if (!newProduct.nutrition.calories || !newProduct.nutrition.protein || !newProduct.nutrition.carbohydrate || !newProduct.nutrition.fat) {
+      showToast("All nutritional information fields are compulsory.", 'error');
+      return;
+    }
+    for (const s of newProduct.sizes) {
+      if (!s.size || !s.price || !s.discountedPrice) {
+        showToast("Size, Regular Price, and Final Sale Price are compulsory for all variants.", 'error');
+        return;
+      }
+      if (parseFloat(s.discountedPrice) > parseFloat(s.price)) {
+        showToast(`Final Sale Price (₹${s.discountedPrice}) cannot be greater than Regular Price (₹${s.price}) for variant ${s.size}.`, 'error');
+        return;
+      }
+    }
+
     setUploading(true);
 
-    let finalImages: string[] = [];
+    const finalImages: string[] = [];
     for (const item of localImages) {
       if (item.file) {
         const uploadedUrl = await uploadImage(item.file);
@@ -130,7 +213,7 @@ export default function ProductManagement() {
       images: finalImages
     };
 
-    const variants = newProduct.sizes.map((s: any) => ({
+    const variants = newProduct.sizes.map((s) => ({
       size: s.size,
       weight_grams: parseInt(s.size.replace(/\D/g, '')) || 0,
       price: parseFloat(s.price || newProduct.sizes[0].price),
@@ -149,7 +232,7 @@ export default function ProductManagement() {
     });
 
     if (result.error) {
-      alert("Failed to add product: " + result.error);
+      showToast("Failed to add product: " + result.error, 'error');
       setUploading(false);
       return;
     }
@@ -163,10 +246,30 @@ export default function ProductManagement() {
 
   const handleEditProduct = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingProduct.name || !editingProduct.sku || editingProduct.sizes.length === 0 || !editingProduct.sizes[0].price) return;
+    if (!editingProduct.name || !editingProduct.sku || editingProduct.sizes.length === 0) return;
+
+    if (localImages.length === 0 && !editingProduct.image_url) {
+      showToast("At least one product image is compulsory.", 'error');
+      return;
+    }
+    if (!editingProduct.nutrition.calories || !editingProduct.nutrition.protein || !editingProduct.nutrition.carbohydrate || !editingProduct.nutrition.fat) {
+      showToast("All nutritional information fields are compulsory.", 'error');
+      return;
+    }
+    for (const s of editingProduct.sizes) {
+      if (!s.size || !s.price || !s.discountedPrice) {
+        showToast("Size, Regular Price, and Final Sale Price are compulsory for all variants.", 'error');
+        return;
+      }
+      if (parseFloat(s.discountedPrice) > parseFloat(s.price)) {
+        showToast(`Final Sale Price (₹${s.discountedPrice}) cannot be greater than Regular Price (₹${s.price}) for variant ${s.size}.`, 'error');
+        return;
+      }
+    }
+
     setUploading(true);
     
-    let finalImages: string[] = [];
+    const finalImages: string[] = [];
     const remainingUrls: string[] = [];
     
     for (const item of localImages) {
@@ -198,7 +301,7 @@ export default function ProductManagement() {
       images: finalImages
     };
 
-    const variants = editingProduct.sizes.map((s: any) => ({
+    const variants = editingProduct.sizes.map((s) => ({
       size: s.size,
       weight_grams: parseInt(s.size.replace(/\D/g, '')) || 0,
       price: parseFloat(s.price || editingProduct.sizes[0].price),
@@ -216,7 +319,7 @@ export default function ProductManagement() {
     });
 
     if (result.error) {
-      alert("Failed to update product: " + result.error);
+      showToast("Failed to update product: " + result.error, 'error');
       setUploading(false);
       return;
     }
@@ -228,16 +331,21 @@ export default function ProductManagement() {
     fetchProducts();
   };
 
-  const openEditModal = (product: any) => {
+  const openEditModal = (product: ProductRow) => {
     setEditingProduct(product);
-    setLocalImages(product.images.map((url: string) => ({ url })));
+    setLocalImages(product.images.map((url) => ({ url })));
     setIsEditModalOpen(true);
   };
 
-  const handleDeleteProduct = async () => {
-    if (!productToDelete) return;
-    await deleteProduct(productToDelete);
-    setProductToDelete(null);
+  const handleToggleVisibility = async (id: string, currentStatus: string) => {
+    const isCurrentlyActive = currentStatus === 'Active';
+    const result = await updateProduct(id, { is_active: !isCurrentlyActive });
+    
+    if (result?.error) {
+      showToast("Failed to update visibility: " + result.error, 'error');
+    } else {
+      showToast(`Product ${isCurrentlyActive ? 'hidden' : 'published'} successfully`, 'success');
+    }
     fetchProducts();
   };
 
@@ -425,7 +533,7 @@ export default function ProductManagement() {
                     </td>
                     <td className="px-8 py-5">
                       <div className="flex flex-col gap-1.5">
-                        {product.sizes.map((s: any, idx: number) => (
+                        {product.sizes.map((s, idx) => (
                           <div key={idx} className="flex items-center gap-3">
                             <span className="text-[10px] font-bold text-on-surface-variant uppercase w-12">{s.size}</span>
                             <span className="font-bold text-forest-deep text-sm">₹{s.discountedPrice || s.price || '0'}</span>
@@ -454,11 +562,14 @@ export default function ProductManagement() {
                           <Edit className="w-4 h-4" />
                         </button>
                         <button 
-                          onClick={(e) => { e.stopPropagation(); setProductToDelete(product.id.toString()); }} 
-                          className="flex items-center justify-center w-10 h-10 bg-white border border-outline-variant/40 rounded-xl text-error/80 hover:text-error hover:border-error/40 hover:bg-error-container/20 transition-all shadow-sm"
-                          title="Delete Product"
+                          onClick={(e) => { 
+                            e.stopPropagation(); 
+                            handleToggleVisibility(product.id.toString(), product.status);
+                          }} 
+                          className="flex items-center justify-center w-10 h-10 bg-white border border-outline-variant/40 rounded-xl text-forest-deep hover:text-primary-custom hover:border-primary-custom/40 hover:bg-primary-container/10 transition-all shadow-sm"
+                          title={product.status === 'Active' ? "Hide Product (Draft)" : "Publish Product (Active)"}
                         >
-                          <Trash2 className="w-4 h-4" />
+                          {product.status === 'Active' ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                         </button>
                       </div>
                     </td>
@@ -493,7 +604,10 @@ export default function ProductManagement() {
               <form id="product-form" onSubmit={isEditModalOpen ? handleEditProduct : handleAddProduct} className="space-y-8 pb-4">
                 {(() => {
                   const formData = isEditModalOpen ? editingProduct : newProduct;
-                  const setFormData: any = isEditModalOpen ? setEditingProduct : setNewProduct;
+                  const setFormData = (v: ProductForm) => {
+                    if (isEditModalOpen) setEditingProduct(prev => ({ ...v, id: prev.id }));
+                    else setNewProduct(v);
+                  };
 
                   return (
                     <>
@@ -503,15 +617,15 @@ export default function ProductManagement() {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           <div className="space-y-1.5">
                             <label className="block font-bold text-[11px] uppercase tracking-wider text-on-surface-variant">Product Name <span className="text-error">*</span></label>
-                            <input required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value} as any)} className="w-full px-4 py-3 bg-surface-container-lowest rounded-xl border border-outline-variant/40 focus:ring-2 focus:ring-primary-custom/30 focus:border-primary-custom outline-none transition-all shadow-sm font-body-md" type="text" placeholder="e.g., Spicy Peri Peri Makhana" />
+                            <input required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="w-full px-4 py-3 bg-surface-container-lowest rounded-xl border border-outline-variant/40 focus:ring-2 focus:ring-primary-custom/30 focus:border-primary-custom outline-none transition-all shadow-sm font-body-md" type="text" placeholder="e.g., Spicy Peri Peri Makhana" />
                           </div>
                           <div className="space-y-1.5">
                             <label className="block font-bold text-[11px] uppercase tracking-wider text-on-surface-variant">Stock Keeping Unit (SKU) <span className="text-error">*</span></label>
-                            <input required value={formData.sku} onChange={e => setFormData({...formData, sku: e.target.value} as any)} className="w-full px-4 py-3 bg-surface-container-lowest rounded-xl border border-outline-variant/40 focus:ring-2 focus:ring-primary-custom/30 focus:border-primary-custom outline-none transition-all shadow-sm font-body-md font-mono text-sm" type="text" placeholder="SKU-12345" />
+                            <input required value={formData.sku} onChange={e => setFormData({...formData, sku: e.target.value})} className="w-full px-4 py-3 bg-surface-container-lowest rounded-xl border border-outline-variant/40 focus:ring-2 focus:ring-primary-custom/30 focus:border-primary-custom outline-none transition-all shadow-sm font-body-md font-mono text-sm" type="text" placeholder="SKU-12345" />
                           </div>
                           <div className="space-y-1.5 relative">
                             <label className="block font-bold text-[11px] uppercase tracking-wider text-on-surface-variant">Category</label>
-                            <select value={formData.category} onChange={e => setFormData({...formData, category: e.target.value} as any)} className="w-full px-4 py-3 bg-surface-container-lowest rounded-xl border border-outline-variant/40 focus:ring-2 focus:ring-primary-custom/30 focus:border-primary-custom outline-none transition-all shadow-sm font-body-md appearance-none">
+                            <select value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})} className="w-full px-4 py-3 bg-surface-container-lowest rounded-xl border border-outline-variant/40 focus:ring-2 focus:ring-primary-custom/30 focus:border-primary-custom outline-none transition-all shadow-sm font-body-md appearance-none">
                               <option>Raw Makhana</option>
                               <option>Flavored Makhana</option>
                               <option>Bundles</option>
@@ -522,7 +636,7 @@ export default function ProductManagement() {
                           </div>
                           <div className="space-y-1.5 relative">
                             <label className="block font-bold text-[11px] uppercase tracking-wider text-on-surface-variant">Visibility Status</label>
-                            <select value={formData.status} onChange={e => setFormData({...formData, status: e.target.value} as any)} className="w-full px-4 py-3 bg-surface-container-lowest rounded-xl border border-outline-variant/40 focus:ring-2 focus:ring-primary-custom/30 focus:border-primary-custom outline-none transition-all shadow-sm font-body-md appearance-none">
+                            <select value={formData.status} onChange={e => setFormData({...formData, status: e.target.value})} className="w-full px-4 py-3 bg-surface-container-lowest rounded-xl border border-outline-variant/40 focus:ring-2 focus:ring-primary-custom/30 focus:border-primary-custom outline-none transition-all shadow-sm font-body-md appearance-none">
                               <option>Active</option>
                               <option>Draft</option>
                             </select>
@@ -600,7 +714,7 @@ export default function ProductManagement() {
                             <div className="col-span-1"></div>
                           </div>
 
-                          {formData.sizes.map((s: any, idx: number) => (
+                          {formData.sizes.map((s, idx) => (
                             <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center bg-white p-4 sm:p-2 rounded-xl shadow-sm border border-outline-variant/20 relative">
                               <div className="sm:hidden flex items-center justify-between mb-2 col-span-1 border-b border-outline-variant/10 pb-2">
                                 <span className="font-bold text-forest-deep text-sm">Variant {idx + 1}</span>
@@ -619,9 +733,9 @@ export default function ProductManagement() {
                                 <input required type="number" min="0" step="0.01" className="w-full pl-7 pr-3 py-2 text-sm bg-surface-container-lowest rounded-lg border border-outline-variant/40 focus:border-primary-custom outline-none font-bold text-on-surface-variant" value={s.price} onChange={e => { const newSizes = [...formData.sizes]; newSizes[idx].price = e.target.value; setFormData({...formData, sizes: newSizes})}} placeholder="MRP" />
                               </div>
                               <div className="col-span-1 sm:col-span-3 relative">
-                                <span className="sm:hidden text-xs text-on-surface-variant mb-1 block font-bold uppercase tracking-wider">Final Sale Price:</span>
+                                <span className="sm:hidden text-xs text-on-surface-variant mb-1 block font-bold uppercase tracking-wider">Final Sale Price: <span className="text-error">*</span></span>
                                 <span className="absolute left-3 top-[34px] sm:top-1/2 sm:-translate-y-1/2 text-on-surface-variant/50 font-bold">₹</span>
-                                <input type="number" min="0" step="0.01" className="w-full pl-7 pr-3 py-2 text-sm bg-surface-container-lowest rounded-lg border border-outline-variant/40 focus:border-primary-custom outline-none font-bold text-forest-deep" value={s.discountedPrice} onChange={e => { const newSizes = [...formData.sizes]; newSizes[idx].discountedPrice = e.target.value; setFormData({...formData, sizes: newSizes})}} placeholder="Selling Price" />
+                                <input required type="number" min="0" step="0.01" className="w-full pl-7 pr-3 py-2 text-sm bg-surface-container-lowest rounded-lg border border-outline-variant/40 focus:border-primary-custom outline-none font-bold text-forest-deep" value={s.discountedPrice} onChange={e => { const newSizes = [...formData.sizes]; newSizes[idx].discountedPrice = e.target.value; setFormData({...formData, sizes: newSizes})}} placeholder="Selling Price" />
                               </div>
                               <div className="col-span-1 sm:col-span-2">
                                 <span className="sm:hidden text-xs text-on-surface-variant mb-1 block font-bold uppercase tracking-wider">Stock Quantity:</span>
@@ -643,20 +757,20 @@ export default function ProductManagement() {
                         <h4 className="font-label-lg text-forest-deep mb-4 flex items-center gap-2 border-b border-outline-variant/10 pb-2">Nutritional Information</h4>
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-surface-container-low/50 p-4 rounded-2xl border border-outline-variant/20">
                           <div className="space-y-1">
-                            <label className="block text-[10px] text-on-surface-variant uppercase font-bold tracking-wider">Calories</label>
-                            <input className="w-full px-3 py-2 text-sm bg-white rounded-lg border border-outline-variant/40 focus:border-primary-custom outline-none font-bold text-forest-deep" value={formData.nutrition.calories} onChange={e => setFormData({...formData, nutrition: {...formData.nutrition, calories: e.target.value}})} placeholder="347 kcal" />
+                            <label className="block text-[10px] text-on-surface-variant uppercase font-bold tracking-wider">Calories <span className="text-error">*</span></label>
+                            <input required className="w-full px-3 py-2 text-sm bg-white rounded-lg border border-outline-variant/40 focus:border-primary-custom outline-none font-bold text-forest-deep" value={formData.nutrition.calories} onChange={e => setFormData({...formData, nutrition: {...formData.nutrition, calories: e.target.value}})} placeholder="347 kcal" />
                           </div>
                           <div className="space-y-1">
-                            <label className="block text-[10px] text-on-surface-variant uppercase font-bold tracking-wider">Protein</label>
-                            <input className="w-full px-3 py-2 text-sm bg-white rounded-lg border border-outline-variant/40 focus:border-primary-custom outline-none font-bold text-forest-deep" value={formData.nutrition.protein} onChange={e => setFormData({...formData, nutrition: {...formData.nutrition, protein: e.target.value}})} placeholder="9.7g" />
+                            <label className="block text-[10px] text-on-surface-variant uppercase font-bold tracking-wider">Protein <span className="text-error">*</span></label>
+                            <input required className="w-full px-3 py-2 text-sm bg-white rounded-lg border border-outline-variant/40 focus:border-primary-custom outline-none font-bold text-forest-deep" value={formData.nutrition.protein} onChange={e => setFormData({...formData, nutrition: {...formData.nutrition, protein: e.target.value}})} placeholder="9.7g" />
                           </div>
                           <div className="space-y-1">
-                            <label className="block text-[10px] text-on-surface-variant uppercase font-bold tracking-wider">Carbs</label>
-                            <input className="w-full px-3 py-2 text-sm bg-white rounded-lg border border-outline-variant/40 focus:border-primary-custom outline-none font-bold text-forest-deep" value={formData.nutrition.carbohydrate} onChange={e => setFormData({...formData, nutrition: {...formData.nutrition, carbohydrate: e.target.value}})} placeholder="76.9g" />
+                            <label className="block text-[10px] text-on-surface-variant uppercase font-bold tracking-wider">Carbs <span className="text-error">*</span></label>
+                            <input required className="w-full px-3 py-2 text-sm bg-white rounded-lg border border-outline-variant/40 focus:border-primary-custom outline-none font-bold text-forest-deep" value={formData.nutrition.carbohydrate} onChange={e => setFormData({...formData, nutrition: {...formData.nutrition, carbohydrate: e.target.value}})} placeholder="76.9g" />
                           </div>
                           <div className="space-y-1">
-                            <label className="block text-[10px] text-on-surface-variant uppercase font-bold tracking-wider">Fat</label>
-                            <input className="w-full px-3 py-2 text-sm bg-white rounded-lg border border-outline-variant/40 focus:border-primary-custom outline-none font-bold text-forest-deep" value={formData.nutrition.fat} onChange={e => setFormData({...formData, nutrition: {...formData.nutrition, fat: e.target.value}})} placeholder="0.1g" />
+                            <label className="block text-[10px] text-on-surface-variant uppercase font-bold tracking-wider">Fat <span className="text-error">*</span></label>
+                            <input required className="w-full px-3 py-2 text-sm bg-white rounded-lg border border-outline-variant/40 focus:border-primary-custom outline-none font-bold text-forest-deep" value={formData.nutrition.fat} onChange={e => setFormData({...formData, nutrition: {...formData.nutrition, fat: e.target.value}})} placeholder="0.1g" />
                           </div>
                         </div>
                       </div>

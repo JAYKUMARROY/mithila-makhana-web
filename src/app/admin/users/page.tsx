@@ -4,20 +4,37 @@ import { useState, useEffect } from 'react'
 import { Search, Users as UsersIcon, ShieldAlert, ShieldCheck, UserCog, UserCheck, UserMinus, RefreshCw } from 'lucide-react'
 import { getAllUsers, updateUserStatus } from '@/app/actions/users'
 
+interface UserRecord {
+  id: string
+  name?: string | null
+  email?: string | null
+  phone?: string | null
+  status: string
+  created_at: string
+  referrals?: unknown[]
+  orders?: { status: string; order_items?: { quantity: number }[] }[]
+}
+
 export default function UsersPage() {
-  const [users, setUsers] = useState<any[]>([])
+  const [users, setUsers] = useState<UserRecord[]>([])
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
   const [updatingId, setUpdatingId] = useState<string | null>(null)
 
   useEffect(() => {
-    fetchUsers()
+    let cancelled = false
+    getAllUsers().then(data => {
+      if (cancelled) return
+      setUsers(data as UserRecord[])
+      setLoading(false)
+    })
+    return () => { cancelled = true }
   }, [])
 
   const fetchUsers = async () => {
     setLoading(true)
     const data = await getAllUsers()
-    setUsers(data)
+    setUsers(data as UserRecord[])
     setLoading(false)
   }
 
@@ -132,15 +149,15 @@ export default function UsersPage() {
                     <div className="flex flex-col items-center justify-center text-on-surface-variant opacity-60">
                       <UsersIcon className="w-16 h-16 mb-4 opacity-50 text-outline-variant" />
                       <p className="font-label-lg text-lg mb-1">No users found</p>
-                      <p className="font-body-sm">We couldn't find any customers matching your search.</p>
+                      <p className="font-body-sm">We couldn&apos;t find any customers matching your search.</p>
                     </div>
                   </td>
                 </tr>
               ) : (
                 filteredUsers.map((u) => {
                   const purchasedCount = u.orders 
-                    ? u.orders.filter((o:any) => o.status !== 'CANCELLED').reduce((acc: number, curr: any) => {
-                        const itemsTotal = curr.order_items?.reduce((itemAcc: number, item: any) => itemAcc + item.quantity, 0) || 0;
+                    ? u.orders.filter((o) => o.status !== 'CANCELLED').reduce((acc: number, curr) => {
+                        const itemsTotal = curr.order_items?.reduce((itemAcc: number, item) => itemAcc + item.quantity, 0) || 0;
                         return acc + itemsTotal;
                       }, 0)
                     : 0;
@@ -148,7 +165,7 @@ export default function UsersPage() {
                   const isBanned = u.status === 'BANNED';
                   const isUpdating = updatingId === u.id;
                   
-                  const getInitials = (name: string) => {
+                  const getInitials = (name?: string | null) => {
                     if (!name) return 'U';
                     const words = name.trim().split(/\s+/);
                     if (words.length === 1) return words[0].substring(0, 1).toUpperCase();

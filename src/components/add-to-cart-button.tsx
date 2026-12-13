@@ -1,10 +1,10 @@
 "use client";
 
 import { ShoppingCart } from 'lucide-react';
-import { useCart } from './cart-context';
+import { useCart, type CartItem } from './cart-context';
 import { useToast } from './toast';
 
-export function AddToCartButton({ product, price, size }: { product: any, price: number, size?: string }) {
+export function AddToCartButton({ product, price, size }: { product: CartItem['product'], price: number, size?: string }) {
   const { addToCart } = useCart();
   const { showToast } = useToast();
 

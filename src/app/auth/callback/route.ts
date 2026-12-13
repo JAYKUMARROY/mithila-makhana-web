@@ -15,12 +15,26 @@ export async function GET(request: Request) {
     if (!error) {
       const forwardedHost = request.headers.get('x-forwarded-host') // original origin before load balancer
       const isLocalEnv = process.env.NODE_ENV === 'development'
+
+      // Build an allowlist of trusted hosts. The request's own origin host is
+      // always trusted; additional hosts (e.g. the public domain behind a load
+      // balancer) can be supplied via ALLOWED_REDIRECT_HOSTS (comma-separated).
+      const originHost = new URL(origin).host
+      const allowedHosts = new Set<string>([originHost])
+      if (process.env.ALLOWED_REDIRECT_HOSTS) {
+        for (const h of process.env.ALLOWED_REDIRECT_HOSTS.split(',')) {
+          const trimmed = h.trim().toLowerCase()
+          if (trimmed) allowedHosts.add(trimmed)
+        }
+      }
+
       if (isLocalEnv) {
-        // we can be sure that there is no load balancer in between, so no need to watch for X-Forwarded-Host
+        // No load balancer locally, so the X-Forwarded-Host can be ignored.
         return NextResponse.redirect(`${origin}${next}`)
-      } else if (forwardedHost) {
+      } else if (forwardedHost && allowedHosts.has(forwardedHost.toLowerCase())) {
         return NextResponse.redirect(`https://${forwardedHost}${next}`)
       } else {
+        // Unknown/spoofed forwarded host: fall back to the trusted origin.
         return NextResponse.redirect(`${origin}${next}`)
       }
     }

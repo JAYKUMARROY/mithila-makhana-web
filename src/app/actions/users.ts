@@ -33,6 +33,9 @@ export async function updateUserStatus(userId: string, status: string) {
     .update({ status })
     .eq('id', userId)
 
-  if (updateError) return { error: updateError.message }
+  if (updateError) {
+    console.error('updateUserStatus failed:', updateError.message)
+    return { error: 'Could not update user status.' }
+  }
   return { data: true }
 }

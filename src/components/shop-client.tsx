@@ -2,11 +2,32 @@
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { Verified, ChevronLeft, ChevronRight, Filter, Star, Sparkles } from 'lucide-react'
+import { Verified, ChevronLeft, ChevronRight, Filter, Sparkles } from 'lucide-react'
 import { StaggerContainer, StaggerItem } from '@/components/animations'
 import { AddToCartButton } from '@/components/add-to-cart-button'
 
-export function ShopClient({ products }: { products: any[] }) {
+interface ShopVariant {
+  size?: string;
+  price: number;
+  discountedPrice?: number | null;
+}
+
+interface ShopProduct {
+  id: string;
+  name: string;
+  slug: string;
+  image_url: string;
+  price: number;
+  description?: string | null;
+  short_description?: string | null;
+  variants?: ShopVariant[];
+}
+
+interface ShopMeta {
+  sizes?: ShopVariant[];
+}
+
+export function ShopClient({ products }: { products: ShopProduct[] }) {
   const [categories, setCategories] = useState<string[]>([]);
   const [sortParam, setSortParam] = useState('Best Selling');
   
@@ -104,7 +125,7 @@ export function ShopClient({ products }: { products: any[] }) {
                 <Filter className="w-10 h-10 text-outline-variant" />
               </div>
               <h3 className="font-display-sm text-3xl font-bold text-forest-deep mb-2">No matching products</h3>
-              <p className="text-on-surface-variant text-lg">Try adjusting your filters to find what you're looking for.</p>
+              <p className="text-on-surface-variant text-lg">Try adjusting your filters to find what you&apos;re looking for.</p>
               <button 
                 onClick={() => setCategories([])} 
                 className="mt-8 px-6 py-3 bg-forest-deep text-white font-bold rounded-xl hover:bg-primary-custom transition-colors"
@@ -114,12 +135,12 @@ export function ShopClient({ products }: { products: any[] }) {
             </div>
           ) : (
             <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-              {activeProducts.map((product, idx) => {
-                let meta: any = {};
-                try { meta = JSON.parse(product.description || '{}') } catch (e) {}
-                const variants = meta.sizes?.length > 0 ? meta.sizes : (product.variants || []);
+              {activeProducts.map((product) => {
+                let meta: ShopMeta = {};
+                try { meta = JSON.parse(product.description || '{}') } catch {}
+                const variants: ShopVariant[] = (meta.sizes?.length ?? 0) > 0 ? meta.sizes! : (product.variants || []);
                 const currentSizeObj = variants.length > 0
-                  ? variants.reduce((prev: any, current: any) => {
+                  ? variants.reduce((prev: ShopVariant, current: ShopVariant) => {
                       const prevW = parseInt(prev.size?.replace(/\D/g, '') || '0');
                       const curW = parseInt(current.size?.replace(/\D/g, '') || '0');
                       return prevW > curW ? prev : current;
@@ -128,7 +149,7 @@ export function ShopClient({ products }: { products: any[] }) {
 
                 const category = product.short_description || 'Premium Makhana';
                 const effectivePrice = currentSizeObj.price;
-                const metaSize = (meta.sizes || []).find((s: any) => s.size === currentSizeObj.size) || (meta.sizes || [])[0];
+                const metaSize = (meta.sizes || []).find((s: ShopVariant) => s.size === currentSizeObj.size) || (meta.sizes || [])[0];
                 const currentDiscount = metaSize?.discountedPrice || null;
                 
                 return (

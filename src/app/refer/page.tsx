@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, Suspense } from 'react'
+import { useState, useEffect, useCallback, useRef, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Gift, CheckCircle, ShoppingBag, Sparkles, XCircle } from 'lucide-react'
 import { validateReferralCode } from '@/app/actions/referral'
@@ -16,37 +16,41 @@ function ReferContent() {
   const [errorMsg, setErrorMsg] = useState('')
   const [isValidating, setIsValidating] = useState(false)
 
-  useEffect(() => {
-    if (urlCode) {
-      validateCode(urlCode)
-    }
-  }, [urlCode])
+  const validateSeq = useRef(0)
 
-  const validateCode = async (c: string) => {
+  const validateCode = useCallback(async (c: string) => {
+    const seq = ++validateSeq.current
     if (!c || c.length < 5) {
       setIsValid(null)
       setErrorMsg('')
+      setIsValidating(false)
       return
     }
     setIsValidating(true)
-    const res = await validateReferralCode(c)
-    if (res.valid) {
-      setIsValid(true)
-      setReferrerName(res.referrerName || '')
-      setErrorMsg('')
-    } else {
+    try {
+      const res = await validateReferralCode(c)
+      if (seq !== validateSeq.current) return
+      if (res.valid) {
+        setIsValid(true)
+        setReferrerName(res.referrerName || '')
+        setErrorMsg('')
+      } else {
+        setIsValid(false)
+        setErrorMsg(res.error || 'Invalid code')
+      }
+    } catch {
+      if (seq !== validateSeq.current) return
       setIsValid(false)
-      setErrorMsg(res.error || 'Invalid code')
+      setErrorMsg('Could not validate code')
+    } finally {
+      if (seq === validateSeq.current) setIsValidating(false)
     }
-    setIsValidating(false)
-  }
+  }, [])
 
-  // Debounced input change
   useEffect(() => {
-    if (code === urlCode) return // handled by other effect
-    const timer = setTimeout(() => validateCode(code), 500)
+    const timer = setTimeout(() => validateCode(code), code === urlCode ? 0 : 500)
     return () => clearTimeout(timer)
-  }, [code, urlCode])
+  }, [code, urlCode, validateCode])
 
   return (
     <div className="min-h-screen bg-cream-bg flex flex-col relative overflow-hidden">
@@ -61,7 +65,7 @@ function ReferContent() {
             <Sparkles className="w-8 h-8" />
           </div>
           <h1 className="font-headline-lg text-4xl sm:text-5xl md:text-6xl font-bold text-forest-deep mb-4 tracking-tight">
-            You've Been Invited!
+            You&apos;ve Been Invited!
           </h1>
           <p className="text-lg text-on-surface-variant max-w-xl mx-auto">
             Experience the finest premium Makhana from Mithila. 

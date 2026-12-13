@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
+import { isAdmin } from '@/lib/admin';
+import sharp from 'sharp';
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 const MAX_SIZE = 5 * 1024 * 1024; // 5MB
@@ -12,8 +14,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const adminEmails = process.env.ADMIN_EMAILS ? process.env.ADMIN_EMAILS.split(',').map(e => e.trim()) : [];
-    if (!adminEmails.includes(user.email || '')) {
+    if (!isAdmin(user)) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
@@ -32,20 +33,39 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "File size must be under 5MB" }, { status: 400 });
     }
     
-    const fileExt = file.name.split('.').pop();
-    const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-    const filePath = `${fileName}`;
+    // Resize and convert to WebP so large phone photos don't burn storage and bandwidth.
+    // GIFs are kept as-is to preserve animation.
+    let body: Buffer;
+    let contentType: string;
+    let fileExt: string;
+    const input = Buffer.from(await file.arrayBuffer());
+    if (file.type === 'image/gif') {
+      body = input;
+      contentType = 'image/gif';
+      fileExt = 'gif';
+    } else {
+      body = await sharp(input)
+        .rotate()
+        .resize({ width: 1200, height: 1200, fit: 'inside', withoutEnlargement: true })
+        .webp({ quality: 82 })
+        .toBuffer();
+      contentType = 'image/webp';
+      fileExt = 'webp';
+    }
 
-    const { data, error } = await supabase.storage
+    const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+    const filePath = fileName;
+
+    const { error } = await supabase.storage
       .from('product-images')
-      .upload(filePath, file, {
-        cacheControl: '3600',
+      .upload(filePath, body, {
+        contentType,
+        cacheControl: '31536000',
         upsert: false
       });
-
     if (error) {
       console.error('Upload Error:', error);
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      return NextResponse.json({ error: "Failed to upload image" }, { status: 500 });
     }
 
     const { data: { publicUrl } } = supabase.storage
@@ -53,8 +73,8 @@ export async function POST(request: Request) {
       .getPublicUrl(filePath);
 
     return NextResponse.json({ publicUrl });
-  } catch (error: any) {
+  } catch (error) {
     console.error('API Storage Error:', error);
-    return NextResponse.json({ error: error.message || "Internal Error" }, { status: 500 });
+    return NextResponse.json({ error: "Internal Error" }, { status: 500 });
   }
 }

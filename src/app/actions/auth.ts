@@ -3,26 +3,44 @@
 import { createClient } from '@/utils/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { headers } from 'next/headers'
+import { checkRateLimit } from '@/lib/rate-limit'
+
+/**
+ * Derives a best-effort client identifier from forwarding headers for use as a
+ * rate-limit key. Falls back to a constant when no IP is available.
+ */
+async function getClientIp(): Promise<string> {
+  const h = await headers()
+  const fwd = h.get('x-forwarded-for')
+  if (fwd) return fwd.split(',')[0].trim()
+  return h.get('x-real-ip') || 'unknown'
+}
 
 export async function login(formData: FormData) {
+  const ip = await getClientIp()
+  const limit = await checkRateLimit(`login:${ip}`, 10, 60_000)
+  if (!limit.allowed) {
+    return { error: `Too many login attempts. Please try again in ${limit.retryAfter}s.` }
+  }
+
   const supabase = await createClient()
 
   const identifier = formData.get('identifier') as string
   const password = formData.get('password') as string
 
-  let credentials: any = { password };
-  
+  const credentials: { password: string } & ({ phone: string; email?: undefined } | { email: string; phone?: undefined }) = /^\d{10}$/.test(identifier)
+    ? { password, phone: `+91${identifier}` }
+    : { password, email: identifier };
   // If it looks like a phone number (10 digits), use Supabase phone auth
-  if (/^\d{10}$/.test(identifier)) {
-    credentials.phone = `+91${identifier}`;
-  } else {
-    credentials.email = identifier;
-  }
 
   const { data, error } = await supabase.auth.signInWithPassword(credentials)
 
   if (error) {
-    return { error: error.message }
+    // Generic message to avoid leaking whether an account exists (user
+    // enumeration). The specific reason is logged server-side only.
+    console.error('login failed:', error.message)
+    return { error: 'Invalid credentials. Please check your details and try again.' }
   }
 
   // Check if banned
@@ -39,6 +57,12 @@ export async function login(formData: FormData) {
 }
 
 export async function adminLogin(formData: FormData) {
+  const ip = await getClientIp()
+  const limit = await checkRateLimit(`admin-login:${ip}`, 5, 60_000)
+  if (!limit.allowed) {
+    return { error: `Too many login attempts. Please try again in ${limit.retryAfter}s.` }
+  }
+
   const supabase = await createClient()
 
   const email = formData.get('email') as string
@@ -50,7 +74,8 @@ export async function adminLogin(formData: FormData) {
   })
 
   if (error) {
-    return { error: error.message }
+    console.error('adminLogin failed:', error.message)
+    return { error: 'Invalid credentials. Please check your details and try again.' }
   }
 
   if (authData.user) {
@@ -66,6 +91,12 @@ export async function adminLogin(formData: FormData) {
 }
 
 export async function signup(formData: FormData) {
+  const ip = await getClientIp()
+  const limit = await checkRateLimit(`signup:${ip}`, 5, 60_000)
+  if (!limit.allowed) {
+    return { error: `Too many sign-up attempts. Please try again in ${limit.retryAfter}s.` }
+  }
+
   const supabase = await createClient()
 
   const identifier = formData.get('identifier') as string
@@ -73,25 +104,14 @@ export async function signup(formData: FormData) {
   const name = formData.get('name') as string
   const referralCode = formData.get('referral_code') as string || ''
 
-  let credentials: any = {
-    password,
-    options: {
-      data: {
-        full_name: name,
-      }
-    }
-  };
+  const isPhone = /^\d{10}$/.test(identifier);
+  const phone = isPhone ? `+91${identifier}` : '';
+  const email = isPhone ? '' : identifier;
 
-  let email = '';
-  let phone = '';
-
-  if (/^\d{10}$/.test(identifier)) {
-    phone = `+91${identifier}`;
-    credentials.phone = phone;
-  } else {
-    email = identifier;
-    credentials.email = email;
-  }
+  const options = { data: { full_name: name } };
+  const credentials = isPhone
+    ? { password, options, phone }
+    : { password, options, email };
 
   // Check for duplicate phone
   if (phone) {
@@ -112,7 +132,7 @@ export async function signup(formData: FormData) {
 
   // Explicitly create or update the profile row in case a DB trigger doesn't exist
   if (data.user) {
-    await supabase.from('profiles').upsert([
+    const { error: profileError } = await supabase.from('profiles').upsert([
       { 
         id: data.user.id, 
         name: name, 
@@ -121,6 +141,16 @@ export async function signup(formData: FormData) {
         status: 'ACTIVE'
       }
     ], { onConflict: 'id' });
+
+    // 23505 = unique_violation. The DB-level partial unique index on
+    // profiles.phone is the authoritative duplicate check (the app-layer
+    // select above is unreliable under RLS).
+    if (profileError) {
+      if ((profileError as { code?: string }).code === '23505') {
+        return { error: 'An account with this mobile number already exists.' };
+      }
+      console.error('signup profile upsert failed:', profileError.message)
+    }
 
     // Link referrer if valid code provided
     if (referralCode) {

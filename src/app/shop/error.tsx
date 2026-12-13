@@ -24,7 +24,7 @@ export default function ShopError({
         
         <h2 className="font-display-lg text-3xl text-forest-deep mb-3">Shop Error</h2>
         <p className="text-on-surface-variant font-body-md mb-8">
-          We couldn't load the products at this time. Please try again.
+          We couldn&apos;t load the products at this time. Please try again.
         </p>
         
         <div className="flex flex-col sm:flex-row gap-3 justify-center">

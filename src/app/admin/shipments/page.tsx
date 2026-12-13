@@ -1,18 +1,48 @@
 "use client"
 import { useState, useEffect } from 'react'
-import { Truck, Search, RefreshCw, Package, MapPin, Calculator, Printer, ChevronRight, CheckCircle2, CheckSquare } from 'lucide-react'
+import { Truck, Search, RefreshCw, Package, MapPin, Calculator, Printer, CheckCircle2, CheckSquare } from 'lucide-react'
 import { getAllOrders, markLabelsAsPrinted } from '@/app/actions/orders'
 import { syncOrderAwb, checkPincodeServiceability, calculateShippingRate } from '@/app/actions/shipmozo'
+import { useToast } from '@/components/toast'
+
+interface ShipmentOrder {
+  id: string
+  status: string
+  shipmozo_order_id: string
+  awb_number?: string | null
+  label_printed?: boolean
+  profile?: { name?: string } | null
+  shipping_address?: { name?: string; address?: string; city?: string; state?: string } | null
+}
+
+interface PincodeResult {
+  success?: boolean
+  serviceable?: boolean
+  estimatedDelivery?: string
+  message?: string
+}
+
+interface RateResult {
+  success?: boolean
+  rates?: unknown
+  message?: string
+}
+
+async function loadShipments(): Promise<ShipmentOrder[]> {
+  const data = (await getAllOrders()) as ShipmentOrder[];
+  return data.filter((o) => o.shipmozo_order_id);
+}
 
 export default function ShipmentsManagement() {
-  const [orders, setOrders] = useState<any[]>([]);
+  const { showToast } = useToast();
+  const [orders, setOrders] = useState<ShipmentOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [syncingId, setSyncingId] = useState<string | null>(null);
 
   // Utilities State
   const [pinInput, setPinInput] = useState('');
-  const [pinResult, setPinResult] = useState<any>(null);
+  const [pinResult, setPinResult] = useState<PincodeResult | null>(null);
   const [pinLoading, setPinLoading] = useState(false);
 
   const [rateForm, setRateForm] = useState({ 
@@ -26,17 +56,22 @@ export default function ShipmentsManagement() {
     width: 15,
     height: 10
   });
-  const [rateResult, setRateResult] = useState<any>(null);
+  const [rateResult, setRateResult] = useState<RateResult | null>(null);
   const [rateLoading, setRateLoading] = useState(false);
 
   useEffect(() => {
-    fetchOrders();
+    let cancelled = false;
+    loadShipments().then(data => {
+      if (cancelled) return;
+      setOrders(data);
+      setLoading(false);
+    });
+    return () => { cancelled = true };
   }, []);
 
   const fetchOrders = async () => {
     setLoading(true);
-    const data = await getAllOrders();
-    setOrders(data.filter((o: any) => o.shipmozo_order_id));
+    setOrders(await loadShipments());
     setLoading(false);
   };
 
@@ -47,7 +82,7 @@ export default function ShipmentsManagement() {
       // Refresh to update UI
       fetchOrders();
     } else {
-      alert(`Error: ${res.message}`);
+      showToast(`Error: ${res.message}`, 'error');
     }
     setSyncingId(null);
   };
@@ -58,7 +93,7 @@ export default function ShipmentsManagement() {
       .slice(0, 25); // Shipmozo limit is 25
 
     if (unprintedOrders.length === 0) {
-      alert("No unprinted AWBs available in the current list.");
+      showToast("No unprinted AWBs available in the current list.", 'error');
       return;
     }
     

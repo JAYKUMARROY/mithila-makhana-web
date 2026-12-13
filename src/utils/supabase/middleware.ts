@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { isAdmin } from '@/lib/admin'
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -28,7 +29,9 @@ export async function updateSession(request: NextRequest) {
   )
 
   // refreshing the auth token
-  const { data: { user } } = await supabase.auth.getUser()
+  // Anonymous visitors have no session cookie, so skip the network call to Supabase Auth.
+  const hasSession = request.cookies.getAll().some((c) => c.name.startsWith('sb-') && c.name.includes('-auth-token'))
+  const user = hasSession ? (await supabase.auth.getUser()).data.user : null
 
   if (request.nextUrl.pathname.startsWith('/admin') && request.nextUrl.pathname !== '/admin/login') {
     if (!user) {
@@ -36,8 +39,7 @@ export async function updateSession(request: NextRequest) {
     }
     
     // Security check: only allow emails listed in ADMIN_EMAILS
-    const adminEmails = process.env.ADMIN_EMAILS ? process.env.ADMIN_EMAILS.split(',').map(e => e.trim()) : [];
-    if (!adminEmails.includes(user.email || '')) {
+    if (!isAdmin(user)) {
       return NextResponse.redirect(new URL('/admin/login', request.url))
     }
   }

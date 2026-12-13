@@ -4,8 +4,86 @@ import { useState, useEffect } from 'react'
 import { Search, FilterX, AlertTriangle, Edit, X } from 'lucide-react'
 import { getProducts, updateProduct } from '@/app/actions/products'
 
+interface SizeEntry {
+  size: string
+  price: string
+  discountedPrice: string
+  stock: string
+}
+
+interface InventoryMeta {
+  sku?: string
+  sizes?: { size: string; price?: number | string; discountedPrice?: string; stock?: number | string }[]
+  [key: string]: unknown
+}
+
+interface RawProduct {
+  id: string
+  name: string
+  sku?: string
+  description?: string
+  price?: number
+  stock_quantity?: number
+  variants?: { size: string; price?: number; stock_quantity?: number }[]
+}
+
+interface InventoryItem {
+  id: string
+  name: string
+  sku: string
+  sizes: SizeEntry[]
+  totalStock: number
+  isLowStock: boolean
+  isOutOfStock: boolean
+  meta: InventoryMeta
+}
+
+async function loadInventory(): Promise<InventoryItem[]> {
+  const { data } = await getProducts();
+  const parsedData = ((data || []) as RawProduct[]).map((p): InventoryItem => {
+    let meta: InventoryMeta = {};
+    try { meta = JSON.parse(p.description || '{}') } catch {}
+    
+    let mappedSizes: SizeEntry[] = [];
+    if (meta.sizes && meta.sizes.length > 0) {
+      mappedSizes = meta.sizes.map((s) => ({
+        size: s.size,
+        price: s.price?.toString() || "0",
+        discountedPrice: s.discountedPrice || "",
+        stock: s.stock?.toString() || "0"
+      }));
+    } else if (p.variants && p.variants.length > 0) {
+      mappedSizes = p.variants.map((v) => ({
+        size: v.size,
+        price: v.price?.toString() || "0",
+        discountedPrice: "",
+        stock: v.stock_quantity?.toString() || "0"
+      }));
+    } else {
+      mappedSizes = [{ size: "250g", price: p.price?.toString() || "0", discountedPrice: "", stock: p.stock_quantity?.toString() || "0" }];
+    }
+
+    const totalStock = mappedSizes.reduce((acc: number, s) => acc + Number(s.stock), 0);
+    const isLowStock = totalStock > 0 && mappedSizes.some((s) => Number(s.stock) <= 10);
+    const isOutOfStock = totalStock === 0;
+
+    return {
+      id: p.id,
+      name: p.name,
+      sku: p.sku || meta.sku || `SKU-${p.id.substring(0, 4)}`,
+      sizes: mappedSizes,
+      totalStock,
+      isLowStock,
+      isOutOfStock,
+      meta // keep meta to re-stringify later
+    }
+  });
+  return parsedData;
+}
+
+
 export default function InventoryControl() {
-  const [inventory, setInventory] = useState<any[]>([]);
+  const [inventory, setInventory] = useState<InventoryItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Filter States
@@ -13,56 +91,18 @@ export default function InventoryControl() {
   const [stockFilter, setStockFilter] = useState('All Items');
 
   useEffect(() => {
-    fetchInventory();
+    let cancelled = false;
+    loadInventory().then(items => {
+      if (cancelled) return;
+      setInventory(items);
+      setLoading(false);
+    });
+    return () => { cancelled = true };
   }, []);
 
-  const fetchInventory = async () => {
-    const { data } = await getProducts();
-    const parsedData = (data || []).map((p: any) => {
-      let meta: any = {};
-      try { meta = JSON.parse(p.description || '{}') } catch (e) {}
-      
-      let mappedSizes = [];
-      if (meta.sizes && meta.sizes.length > 0) {
-        mappedSizes = meta.sizes.map((s: any) => ({
-          size: s.size,
-          price: s.price?.toString() || "0",
-          discountedPrice: s.discountedPrice || "",
-          stock: s.stock?.toString() || "0"
-        }));
-      } else if (p.variants && p.variants.length > 0) {
-        mappedSizes = p.variants.map((v: any) => ({
-          size: v.size,
-          price: v.price?.toString() || "0",
-          discountedPrice: "",
-          stock: v.stock_quantity?.toString() || "0"
-        }));
-      } else {
-        mappedSizes = [{ size: "250g", price: p.price?.toString() || "0", discountedPrice: "", stock: p.stock_quantity?.toString() || "0" }];
-      }
-
-      const totalStock = mappedSizes.reduce((acc: number, s: any) => acc + Number(s.stock), 0);
-      const isLowStock = totalStock > 0 && mappedSizes.some((s: any) => Number(s.stock) <= 10);
-      const isOutOfStock = totalStock === 0;
-
-      return {
-        id: p.id,
-        name: p.name,
-        sku: p.sku || meta.sku || `SKU-${p.id.substring(0, 4)}`,
-        sizes: mappedSizes,
-        totalStock,
-        isLowStock,
-        isOutOfStock,
-        meta // keep meta to re-stringify later
-      }
-    });
-    setInventory(parsedData);
-    setLoading(false);
-  }
-
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState<any>(null);
-  const [editedSizes, setEditedSizes] = useState<any[]>([]);
+  const [selectedProduct, setSelectedProduct] = useState<InventoryItem | null>(null);
+  const [editedSizes, setEditedSizes] = useState<SizeEntry[]>([]);
 
   const openModal = (id?: string) => {
     const productToUpdate = id ? inventory.find(p => p.id === id) : inventory[0];
@@ -78,7 +118,7 @@ export default function InventoryControl() {
     if (!selectedProduct) return;
     
     const updatedMeta = { ...selectedProduct.meta, sizes: editedSizes };
-    const variants = editedSizes.map((s: any) => ({
+    const variants = editedSizes.map((s) => ({
       size: s.size,
       weight_grams: parseInt(s.size.replace(/\D/g, '')) || 0,
       price: parseFloat(s.price),
@@ -89,7 +129,7 @@ export default function InventoryControl() {
       stock_quantity: variants.reduce((acc, v) => acc + v.stock_quantity, 0),
     });
     setIsUpdateModalOpen(false);
-    fetchInventory();
+    setInventory(await loadInventory());
   };
 
   const filteredInventory = inventory.filter(item => {
@@ -197,7 +237,7 @@ export default function InventoryControl() {
                   </td>
                   <td className="px-8 py-5">
                     <div className="flex flex-wrap gap-2">
-                      {item.sizes.map((s: any, idx: number) => {
+                      {item.sizes.map((s, idx) => {
                         const stockNum = Number(s.stock);
                         const isLow = stockNum > 0 && stockNum <= 10;
                         const isOut = stockNum === 0;

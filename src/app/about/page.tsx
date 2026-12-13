@@ -29,7 +29,7 @@ export default function About() {
               The Legacy of <br/> <span className="text-gold-accent italic font-serif">Mithila</span>
             </h1>
             <p className="font-body-md text-lg md:text-xl text-white/80 max-w-2xl mx-auto leading-relaxed">
-              Discover the journey of the "White Gold" — a superfood nurtured by the sacred wetlands of Bihar and preserved through a millennium of tradition.
+              Discover the journey of the &quot;White Gold&quot; — a superfood nurtured by the sacred wetlands of Bihar and preserved through a millennium of tradition.
             </p>
           </div>
         </div>
@@ -115,7 +115,7 @@ export default function About() {
             <span className="inline-flex items-center gap-2 px-4 py-1.5 mb-6 rounded-full bg-white/5 border border-white/10 text-gold-accent font-bold text-xs uppercase tracking-widest shadow-sm">
               <CheckCircle2 className="w-3 h-3" /> The Artisan Process
             </span>
-            <h2 className="font-display-lg text-5xl md:text-6xl mb-6">Harvesting <span className="text-primary-custom italic font-serif">"White Gold"</span></h2>
+            <h2 className="font-display-lg text-5xl md:text-6xl mb-6">Harvesting <span className="text-primary-custom italic font-serif">&quot;White Gold&quot;</span></h2>
             <p className="text-lg text-white/70 leading-relaxed">The journey from the wetland floor to your table is an art form requiring immense patience, physical strength, and ancestral knowledge.</p>
           </div>
           
@@ -164,7 +164,7 @@ export default function About() {
                 <div className="inline-block px-4 py-1.5 rounded-lg bg-white/5 border border-white/10 text-gold-accent font-display-sm text-2xl font-bold mb-6">02</div>
                 <h3 className="font-display-sm text-4xl mb-4">The Roasting Ritual</h3>
                 <p className="font-body-md text-lg text-white/70 leading-relaxed max-w-md text-left lg:text-right">
-                  The black seeds are sun-dried and tempered over an open flame in earthen or cast-iron pots. The crucial "popping" — smashing the hot shell with a wooden mallet to reveal the puffed white nut — requires split-second timing. It is a rhythmic, dangerous dance of heat and precision.
+                  The black seeds are sun-dried and tempered over an open flame in earthen or cast-iron pots. The crucial &quot;popping&quot; — smashing the hot shell with a wooden mallet to reveal the puffed white nut — requires split-second timing. It is a rhythmic, dangerous dance of heat and precision.
                 </p>
               </div>
             </div>
@@ -236,7 +236,7 @@ export default function About() {
               </div>
               <div className="rounded-3xl overflow-hidden h-[45%] bg-forest-deep flex items-center justify-center p-6 text-center shadow-lg relative group">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-primary-custom/20 rounded-full blur-[30px] group-hover:scale-150 transition-transform duration-700"></div>
-                <p className="text-white font-headline-md text-xl italic relative z-10 leading-relaxed">"Makhana is our heritage, our dignity, and our future."</p>
+                <p className="text-white font-headline-md text-xl italic relative z-10 leading-relaxed">&quot;Makhana is our heritage, our dignity, and our future.&quot;</p>
               </div>
             </div>
             

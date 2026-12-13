@@ -1,27 +1,77 @@
 "use client"
 
 import Link from 'next/link'
-import { ArrowLeft, MapPin, Truck, CheckCircle2, Package, Calendar, CreditCard, Download } from 'lucide-react'
+import { ArrowLeft, MapPin, Truck, Calendar, CreditCard, Download } from 'lucide-react'
 
 import { use, useEffect, useState } from 'react'
 import { getOrderById } from '@/app/actions/orders'
 import { fetchShipmozoTracking } from '@/app/actions/shipmozo'
 
+interface OrderItem {
+  price_at_time: number;
+  quantity: number;
+  size?: string;
+  product?: { name?: string; image_url?: string } | null;
+}
+
+interface ShippingAddress {
+  name?: string;
+  address?: string;
+  city?: string;
+  state?: string;
+  zip?: string;
+  pincode?: string;
+  phone?: string;
+}
+
+interface OrderDetail {
+  id: string;
+  created_at: string;
+  confirmed_at?: string;
+  shipped_at?: string;
+  delivered_at?: string;
+  status?: string;
+  awb_number?: string;
+  discount_amount: number;
+  total_amount: number;
+  payment_status?: string;
+  order_items?: OrderItem[];
+  shipping_address?: ShippingAddress | null;
+}
+
+interface TrackingEvent {
+  status?: string;
+  activity?: string;
+  message?: string;
+  date?: string;
+  created_at?: string;
+  time?: string;
+  location?: string;
+}
+
+interface TrackingData {
+  tracking_data?: TrackingEvent[];
+  scans?: TrackingEvent[];
+  data?: TrackingEvent[];
+}
+
+type LiveTracking = TrackingEvent[] | TrackingData;
+
 export default function OrderDetails({ params }: { params: Promise<{ id: string }> }) {
   const unwrappedParams = use(params);
-  const [order, setOrder] = useState<any>(null);
+  const [order, setOrder] = useState<OrderDetail | null>(null);
   const [loading, setLoading] = useState(true);
-  const [liveTracking, setLiveTracking] = useState<any>(null);
+  const [liveTracking, setLiveTracking] = useState<LiveTracking | null>(null);
 
   useEffect(() => {
     getOrderById(unwrappedParams.id).then(data => {
-      setOrder(data);
+      setOrder(data as OrderDetail | null);
       setLoading(false);
       
       if (data?.awb_number) {
         fetchShipmozoTracking(data.awb_number).then(trackRes => {
           if (trackRes.success) {
-            setLiveTracking(trackRes.data);
+            setLiveTracking(trackRes.data as LiveTracking);
           }
         });
       }
@@ -45,7 +95,7 @@ export default function OrderDetails({ params }: { params: Promise<{ id: string 
     year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'
   });
 
-  const subtotal = order.order_items?.reduce((acc: number, item: any) => acc + (item.price_at_time * item.quantity), 0) || 0;
+  const subtotal = order.order_items?.reduce((acc: number, item: OrderItem) => acc + (item.price_at_time * item.quantity), 0) || 0;
   
   const formatTime = (isoString?: string, fallback?: boolean) => {
     if (isoString) {
@@ -71,7 +121,7 @@ export default function OrderDetails({ params }: { params: Promise<{ id: string 
   const renderLiveTracking = () => {
     if (!liveTracking) return null;
     
-    let events = [];
+    let events: TrackingEvent[] = [];
     if (Array.isArray(liveTracking)) events = liveTracking;
     else if (Array.isArray(liveTracking.tracking_data)) events = liveTracking.tracking_data;
     else if (Array.isArray(liveTracking.scans)) events = liveTracking.scans;
@@ -82,7 +132,7 @@ export default function OrderDetails({ params }: { params: Promise<{ id: string 
         <div className="mt-8 pt-8 border-t border-outline-variant/30">
           <h4 className="font-label-lg text-primary-custom mb-4 flex items-center gap-2"><Truck className="w-4 h-4"/> Live Courier Updates</h4>
           <div className="space-y-3">
-            {events.map((ev: any, idx: number) => (
+            {events.map((ev, idx) => (
               <div key={idx} className="bg-surface-container-lowest p-4 rounded-xl border border-outline-variant/20 shadow-sm text-sm transition-all hover:border-primary-custom/30 hover:shadow-md">
                 <p className="font-bold text-forest-deep text-base mb-1">{ev.status || ev.activity || ev.message || 'Update'}</p>
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 text-xs text-on-surface-variant font-mono">
@@ -139,7 +189,7 @@ export default function OrderDetails({ params }: { params: Promise<{ id: string 
                 <h3 className="font-headline-md text-forest-deep text-xl">Items Ordered</h3>
               </div>
               <div className="divide-y divide-outline-variant/10">
-                {order.order_items?.map((item: any, index: number) => (
+                {order.order_items?.map((item, index) => (
                   <div key={index} className="p-6 flex gap-6">
                     <div className="w-20 h-20 bg-surface-container-low rounded-xl overflow-hidden border border-outline-variant/10 shrink-0">
                       <img src={item.product?.image_url || '/product-placeholder.svg'} alt={item.product?.name} className="w-full h-full object-cover" />

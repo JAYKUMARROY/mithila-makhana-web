@@ -1,7 +1,7 @@
 "use client"
 import { useState, useRef, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Calendar, ChevronDown, ChevronLeft, ChevronRight, CalendarRange, CalendarDays, Calendar1 } from 'lucide-react'
+import { Calendar, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 
 export function AdminDatePicker() {
   const router = useRouter();
@@ -33,26 +33,29 @@ export function AdminDatePicker() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [ref]);
 
-  useEffect(() => {
-    if (isOpen) {
-      if (filter === 'range' && startParam) {
-        setTab('range');
-        setViewDate(new Date(startParam));
-        setRangeStart(new Date(startParam));
-        if (endParam) setRangeEnd(new Date(endParam));
-      } else if (filter === 'month' && monthParam) {
-        setTab('month');
-        const [y, m] = monthParam.split('-');
-        setViewDate(new Date(Number(y), Number(m)-1, 1));
-      } else if (filter === 'year' && yearParam) {
-        setTab('year');
-        setViewDate(new Date(Number(yearParam), 0, 1));
-      } else {
-        setTab('range');
-        setViewDate(new Date());
-      }
+  const syncStateFromParams = () => {
+    if (filter === 'range' && startParam) {
+      setTab('range');
+      setViewDate(new Date(startParam));
+      setRangeStart(new Date(startParam));
+      if (endParam) setRangeEnd(new Date(endParam));
+    } else if (filter === 'month' && monthParam) {
+      setTab('month');
+      const [y, m] = monthParam.split('-');
+      setViewDate(new Date(Number(y), Number(m)-1, 1));
+    } else if (filter === 'year' && yearParam) {
+      setTab('year');
+      setViewDate(new Date(Number(yearParam), 0, 1));
+    } else {
+      setTab('range');
+      setViewDate(new Date());
     }
-  }, [isOpen, filter, startParam, endParam, monthParam, yearParam]);
+  };
+
+  const togglePicker = () => {
+    if (!isOpen) syncStateFromParams();
+    setIsOpen(!isOpen);
+  };
 
   const generateCalendar = () => {
     const year = viewDate.getFullYear();
@@ -222,7 +225,7 @@ export function AdminDatePicker() {
   return (
     <div className="relative" ref={ref}>
       <button 
-        onClick={() => setIsOpen(!isOpen)} 
+        onClick={togglePicker} 
         className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-forest-deep bg-white border border-outline-variant/30 shadow-sm hover:shadow-md transition-all group"
       >
         <div className="bg-surface-container-high p-1.5 rounded-lg group-hover:bg-primary-container group-hover:text-primary-custom transition-colors">

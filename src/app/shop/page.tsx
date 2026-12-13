@@ -1,19 +1,20 @@
 import type { Metadata } from 'next'
 import { FadeInUp } from '@/components/animations'
-import { getProducts } from '@/app/actions/products'
+import { getPublicProducts } from '@/app/actions/products'
 import { ShopClient } from '@/components/shop-client'
 import { Sparkles } from 'lucide-react'
+import type { ProductWithVariants } from '@/lib/product-utils'
 
 export const metadata: Metadata = {
   title: 'Shop All Makhana Products | Mithila Makhana',
   description: 'Browse our premium collection of GI-tagged Makhana products from Bihar — raw, roasted, flavored, and gift packs. Free shipping on orders above ₹499.',
 }
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 60
 
 export default async function Shop() {
-  const { data: productsData } = await getProducts()
-  const activeProducts = (productsData || []).filter((p: any) => p.is_active !== false);
+  const { data: productsData } = await getPublicProducts()
+  const activeProducts = ((productsData || []) as (ProductWithVariants & { image_url: string })[]).filter((p) => p.is_active !== false);
 
   return (
     <div className="bg-cream-bg min-h-screen selection:bg-gold-accent/30">

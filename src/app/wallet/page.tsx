@@ -5,9 +5,20 @@ import { Wallet, ArrowUpRight, ArrowDownRight, Clock, Gift, ShoppingBag } from '
 import { getWalletBalance, getWalletTransactions } from '@/app/actions/wallet'
 import Link from 'next/link'
 
+interface WalletTransaction {
+  id: string
+  type: string
+  description: string
+  created_at: string
+  expires_at?: string | null
+  remaining_amount: number
+  amount: number
+  balance_after: number
+}
+
 export default function WalletPage() {
   const [balance, setBalance] = useState(0)
-  const [transactions, setTransactions] = useState<any[]>([])
+  const [transactions, setTransactions] = useState<WalletTransaction[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {

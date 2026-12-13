@@ -1,9 +1,32 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { Calendar, IndianRupee, TrendingUp, ShoppingCart, Users, AlertTriangle, Eye, MoreHorizontal, PackageOpen, ChevronRight, CheckCircle2 } from 'lucide-react'
+import { IndianRupee, TrendingUp, ShoppingCart, Users, AlertTriangle, PackageOpen, ChevronRight, CheckCircle2 } from 'lucide-react'
 import { createClient } from '@/utils/supabase/server'
 import { AdminDatePicker } from '@/components/admin-date-picker'
 import { requireAdmin } from '@/lib/auth'
+
+interface DashboardOrderItem {
+  product_id: string
+  quantity?: number
+  price_at_time?: number
+  price?: number
+}
+
+interface DashboardOrder {
+  id: string
+  status: string
+  total_amount: number
+  created_at: string
+  profile?: { name?: string } | null
+  order_items?: DashboardOrderItem[]
+}
+
+interface DashboardProduct {
+  id: string
+  name: string
+  image_url: string | null
+  product_variants?: { stock_quantity: number }[]
+}
 
 export default async function AdminDashboard({ searchParams }: { searchParams: Promise<{ filter?: string, start?: string, end?: string, month?: string, year?: string }> }) {
   const supabase = await createClient();
@@ -83,10 +106,14 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
   
   // Fetch real data
   const { data: allOrders } = await supabase.from('orders').select('*, profile:profiles(name, email), order_items(*, product:products(name, image_url))').order('created_at', { ascending: false });
-  const { data: products } = await supabase.from('products').select('*, product_variants(*)');
+  let { data: products } = await supabase.from('products').select('*, product_variants(*)');
+  if (!products) {
+    const { data: fallbackProducts } = await supabase.from('products').select('*');
+    products = fallbackProducts;
+  }
   
   // Filter orders by date
-  const orders = allOrders?.filter(o => {
+  const orders = (allOrders as DashboardOrder[] | null)?.filter(o => {
     const oDate = new Date(o.created_at);
     if (filter === 'range' || filter === 'month' || filter === 'year') {
       return oDate >= startDate && oDate <= endDate;
@@ -132,12 +159,12 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
 
   // 4. Low Stock
   let lowStockCount = 0;
-  const productsWithSales: Record<string, { product: any, quantitySold: number, revenue: number }> = {};
+  const productsWithSales: Record<string, { product: DashboardProduct, quantitySold: number, revenue: number }> = {};
   
-  products?.forEach(p => {
+  (products as DashboardProduct[] | null)?.forEach(p => {
     productsWithSales[p.id] = { product: p, quantitySold: 0, revenue: 0 };
     if (p.product_variants && p.product_variants.length > 0) {
-      const hasLowStock = p.product_variants.some((v: any) => v.stock_quantity < 10);
+      const hasLowStock = p.product_variants.some((v) => v.stock_quantity < 10);
       if (hasLowStock) lowStockCount++;
     }
   });
@@ -145,7 +172,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
   // Calculate top selling
   orders?.forEach(o => {
     if (o.status !== 'CANCELLED') {
-      o.order_items?.forEach((item: any) => {
+      o.order_items?.forEach((item) => {
         if (!productsWithSales[item.product_id]) {
           productsWithSales[item.product_id] = { 
             product: { id: item.product_id, name: 'Unknown Product', image_url: null }, 
@@ -160,9 +187,9 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
   });
 
   const topSelling = Object.values(productsWithSales)
+    .filter(p => p.quantitySold > 0 && p.product.name !== 'Unknown Product')
     .sort((a, b) => b.quantitySold - a.quantitySold)
-    .slice(0, 3)
-    .filter(p => p.quantitySold > 0);
+    .slice(0, 3);
 
   const recentOrders = orders?.slice(0, 10) || [];
   return (
@@ -181,7 +208,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
               Dashboard Overview
             </h1>
             <p className="text-white/80 font-body-lg max-w-2xl text-lg">
-              Welcome back! Here's a summary of your performance and operations for the selected timeframe.
+              Welcome back! Here&apos;s a summary of your performance and operations for the selected timeframe.
             </p>
           </div>
           
@@ -288,7 +315,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline-variant/10 text-sm">
-                {recentOrders.map((order: any) => {
+                {recentOrders.map((order) => {
                   const initial = order.profile?.name ? order.profile.name.charAt(0).toUpperCase() : 'U';
                   const date = new Date(order.created_at).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' });
                   let statusColor = 'bg-surface-container text-on-surface-variant border-outline-variant/30';
@@ -352,7 +379,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
             </div>
             
             <div className="space-y-6">
-              {topSelling.length > 0 ? topSelling.map((ts: any, idx: number) => {
+              {topSelling.length > 0 ? topSelling.map((ts) => {
                 const maxSold = topSelling[0].quantitySold;
                 const percentage = Math.max(10, (ts.quantitySold / maxSold) * 100);
                 return (

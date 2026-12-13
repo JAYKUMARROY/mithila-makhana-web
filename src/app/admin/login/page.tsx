@@ -36,7 +36,7 @@ export default function AdminLoginPage() {
           <div className="absolute inset-0 flex flex-col justify-end p-12 z-20">
             <h2 className="font-display-lg text-display-lg text-white mb-4">Taste the Heritage</h2>
             <p className="font-body-lg text-body-lg text-secondary-fixed max-w-sm">
-              Experience the nutritional richness of Mithila's finest GI-tagged superfood, delivered from the heart of Bihar to your doorstep.
+              Experience the nutritional richness of Mithila&apos;s finest GI-tagged superfood, delivered from the heart of Bihar to your doorstep.
             </p>
             <div className="mt-8 flex items-center gap-2">
               <div className="w-12 h-px bg-gold-accent"></div>

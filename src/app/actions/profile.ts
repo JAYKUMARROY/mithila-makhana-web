@@ -55,7 +55,10 @@ export async function updateProfile(formData: FormData) {
     }
   })
 
-  if (authError) return { error: authError.message }
+  if (authError) {
+    console.error('updateProfile auth error:', authError.message)
+    return { error: 'Could not update profile.' }
+  }
 
   // Update profiles table
   const { error: profileError } = await supabase
@@ -63,13 +66,26 @@ export async function updateProfile(formData: FormData) {
     .update({ name, phone })
     .eq('id', user.id)
 
-  if (profileError) return { error: profileError.message }
+  if (profileError) {
+    // 23505 = unique_violation on the profiles.phone partial unique index.
+    if ((profileError as { code?: string }).code === '23505') {
+      return { error: 'This phone number is already registered to another account.' }
+    }
+    console.error('updateProfile db error:', profileError.message)
+    return { error: 'Could not update profile.' }
+  }
 
   revalidatePath('/profile')
   return { data: true }
 }
 
-export async function manageAddress(action: 'add' | 'edit' | 'delete' | 'set_default', addressData: any) {
+interface Address {
+  id?: string;
+  isDefault?: boolean;
+  [key: string]: unknown;
+}
+
+export async function manageAddress(action: 'add' | 'edit' | 'delete' | 'set_default', addressData: Address) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { error: 'Not logged in' }
@@ -88,28 +104,31 @@ export async function manageAddress(action: 'add' | 'edit' | 'delete' | 'set_def
       ...addressData
     };
     if (newAddress.isDefault) {
-      addresses = addresses.map((a: any) => ({ ...a, isDefault: false }));
+      addresses = addresses.map((a: Address) => ({ ...a, isDefault: false }));
     }
     addresses.push(newAddress);
   } 
   else if (action === 'edit') {
-    addresses = addresses.map((a: any) => a.id === addressData.id ? { ...a, ...addressData } : a);
+    addresses = addresses.map((a: Address) => a.id === addressData.id ? { ...a, ...addressData } : a);
   } 
   else if (action === 'delete') {
-    addresses = addresses.filter((a: any) => a.id !== addressData.id);
+    addresses = addresses.filter((a: Address) => a.id !== addressData.id);
     // If we deleted the default, make the first one default
-    if (addresses.length > 0 && !addresses.some((a: any) => a.isDefault)) {
+    if (addresses.length > 0 && !addresses.some((a: Address) => a.isDefault)) {
       addresses[0].isDefault = true;
     }
   } 
   else if (action === 'set_default') {
-    addresses = addresses.map((a: any) => ({ ...a, isDefault: a.id === addressData.id }));
+    addresses = addresses.map((a: Address) => ({ ...a, isDefault: a.id === addressData.id }));
   }
 
   // Save to public.profiles instead of updateUser (which saves to user_metadata)
   const { error } = await supabase.from('profiles').update({ addresses }).eq('id', user.id);
 
-  if (error) return { error: error.message }
+  if (error) {
+    console.error('manageAddress db error:', error.message)
+    return { error: 'Could not update address.' }
+  }
   
   revalidatePath('/profile')
   revalidatePath('/') // To update navbar

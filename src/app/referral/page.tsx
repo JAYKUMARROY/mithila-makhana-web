@@ -6,9 +6,26 @@ import { getReferralStats } from '@/app/actions/referral'
 import Link from 'next/link'
 import { useToast } from '@/components/toast'
 
+interface ReferralHistoryItem {
+  id: string
+  friendName: string
+  status: string
+  date: string
+  reward: number
+}
+
+interface ReferralStats {
+  code: string | null
+  walletBalance: number
+  total: number
+  successful: number
+  pending: number
+  history: ReferralHistoryItem[]
+}
+
 export default function ReferralDashboard() {
   const { showToast } = useToast()
-  const [stats, setStats] = useState<any>(null)
+  const [stats, setStats] = useState<ReferralStats | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -175,12 +192,12 @@ export default function ReferralDashboard() {
                   <tr>
                     <td colSpan={4} className="px-8 py-16 text-center text-on-surface-variant">
                       <Gift className="w-10 h-10 mx-auto mb-3 opacity-50" />
-                      <p>You haven't referred anyone yet.</p>
+                      <p>You haven&apos;t referred anyone yet.</p>
                       <p className="text-xs mt-1 opacity-70">Share your code above to get started!</p>
                     </td>
                   </tr>
                 ) : (
-                  stats.history.map((item: any) => (
+                  stats.history.map((item) => (
                     <tr key={item.id} className="hover:bg-surface-container-lowest/80 transition-colors">
                       <td className="px-8 py-5 font-bold text-forest-deep">{item.friendName}</td>
                       <td className="px-8 py-5 text-on-surface-variant">

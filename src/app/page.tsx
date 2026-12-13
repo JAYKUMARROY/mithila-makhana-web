@@ -4,13 +4,13 @@ import { Verified, Leaf, ShieldCheck, Tractor, Star, ArrowRight, Play, ChevronRi
 import { WhyChooseUs } from '@/components/why-choose-us'
 import { ContactUs } from '@/components/contact-us'
 import { FadeInUp, FadeInRight } from '@/components/animations'
-import { getProducts } from '@/app/actions/products'
+import { getPublicProducts } from '@/app/actions/products'
 import { AddToCartButton } from '@/components/add-to-cart-button'
-import { NewsletterForm } from '@/components/newsletter-form'
+import type { ProductWithVariants } from '@/lib/product-utils'
 
 export default async function Home() {
-  const { data: products } = await getProducts();
-  const activeProducts = (products || []).filter((p: any) => p.is_active !== false);
+  const { data: products } = await getPublicProducts();
+  const activeProducts = ((products || []) as (ProductWithVariants & { image_url: string })[]).filter((p) => p.is_active !== false);
   const bestsellers = activeProducts.slice(0, 4);
 
   return (
@@ -125,7 +125,7 @@ export default async function Home() {
         <div className="max-w-[1280px] mx-auto px-6 relative z-10">
           <div className="text-center mb-16 max-w-2xl mx-auto">
             <h2 className="font-display-lg text-4xl md:text-5xl text-forest-deep mb-4">Why Mithila Makhana?</h2>
-            <p className="text-on-surface-variant text-lg">We don't just sell snacks; we deliver centuries of tradition, packed with unparalleled nutrition.</p>
+            <p className="text-on-surface-variant text-lg">We don&apos;t just sell snacks; we deliver centuries of tradition, packed with unparalleled nutrition.</p>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[250px]">
@@ -206,7 +206,7 @@ export default async function Home() {
             {bestsellers.map((product, idx) => {
               const variants = product.variants || [];
               const defaultVariant = variants.length > 0 
-                ? variants.reduce((prev: any, current: any) => (prev.weight_grams > current.weight_grams ? prev : current), variants[0])
+                ? variants.reduce((prev, current) => (prev.weight_grams > current.weight_grams ? prev : current), variants[0])
                 : { size: '250g', price: product.price };
               
               const effectivePrice = defaultVariant.price;
@@ -277,7 +277,7 @@ export default async function Home() {
                 
                 <h2 className="font-display-lg text-4xl md:text-5xl lg:text-6xl text-white leading-[1.1]">
                   The Legacy of <br/>
-                  <span className="text-gold-accent italic font-serif">Mithila's White Gold</span>
+                  <span className="text-gold-accent italic font-serif">Mithila&apos;s White Gold</span>
                 </h2>
                 
                 <div className="w-20 h-1 bg-gradient-to-r from-gold-accent to-transparent"></div>

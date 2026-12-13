@@ -4,46 +4,96 @@ import Image from 'next/image'
 import { useState, useEffect } from 'react'
 import { ChevronRight, Verified, Leaf, Minus, Plus, ShoppingBag, Truck, Activity, BadgeCheck, Flame, HeartPulse, BookOpen, CheckCircle2, AlertTriangle } from 'lucide-react'
 import { FadeInRight, StaggerContainer, StaggerItem } from '@/components/animations'
-import { getProductBySlug, getProducts } from '@/app/actions/products'
+import { getPublicProducts } from '@/app/actions/products'
+import { requestStockNotification, checkUserWaitlistStatus } from '@/app/actions/notifications'
 import { checkPincodeServiceability } from '@/app/actions/shipmozo'
+import { getUser } from '@/app/actions/auth'
 import { useCart } from '@/components/cart-context'
 import { useToast } from '@/components/toast'
-import { useParams, useRouter } from 'next/navigation'
+import { useParams } from 'next/navigation'
+
+interface Variant {
+  size: string;
+  price: number;
+  stock?: number | string;
+  discountedPrice?: number | null;
+}
+
+interface Nutrition {
+  calories?: string;
+  protein?: string;
+  carbohydrate?: string;
+  fat?: string;
+  fiber?: string;
+  servingSize?: string;
+}
+
+interface ProductMeta {
+  category?: string;
+  images?: string[];
+  nutrition?: Nutrition;
+  sizes?: Variant[];
+}
+
+interface Product {
+  id: string;
+  name: string;
+  slug: string;
+  image_url: string;
+  price: number;
+  description?: string | null;
+  short_description?: string | null;
+  stock_quantity?: number;
+  variants?: Variant[];
+  is_active?: boolean;
+}
 
 export default function ProductDetail() {
   const params = useParams();
-  const router = useRouter();
   const { addToCart } = useCart();
   const { showToast } = useToast();
   const [qty, setQty] = useState(1);
-  const [product, setProduct] = useState<any>(null);
-  const [allProducts, setAllProducts] = useState<any[]>([]);
+  const [product, setProduct] = useState<Product | null>(null);
+  const [allProducts, setAllProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeImg, setActiveImg] = useState("");
-  const [imgLoading, setImgLoading] = useState(true);
+  const [loadedImg, setLoadedImg] = useState<string | null>(null);
+  const imgLoading = loadedImg !== activeImg;
   const [selectedSize, setSelectedSize] = useState<string>("");
 
-  useEffect(() => {
-    setImgLoading(true);
-  }, [activeImg]);
-  
   const [pincode, setPincode] = useState('');
   const [pinLoading, setPinLoading] = useState(false);
   const [pinMessage, setPinMessage] = useState('');
   const [pinSuccess, setPinSuccess] = useState(false);
-  
+
+  const [notifyEmail] = useState('');
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [notifyLoading, setNotifyLoading] = useState(false);
+  const [notifySuccess, setNotifySuccess] = useState(false);
+
   useEffect(() => {
     const slug = params.id as string;
-    Promise.all([getProductBySlug(slug), getProducts()]).then(([data, all]) => {
-      setProduct(data.data);
-      setAllProducts(all.data || []);
-      if (data.data?.image_url) setActiveImg(data.data.image_url);
-      if (data.data?.variants?.length > 0) {
-        setSelectedSize(data.data.variants[0].size);
-      } else if (data.data?.price) {
-        // Fallback for products without variants
-        setSelectedSize('');
+    Promise.all([getPublicProducts(), getUser()]).then(async ([all, user]) => {
+      const list = (all.data || []) as Product[];
+      const pData = list.find((p) => p.slug === slug) ?? null;
+      setProduct(pData);
+      setAllProducts(list);
+      let initSize = '';
+      if (pData?.variants?.length) {
+        initSize = pData.variants[0].size;
       }
+
+      if (user?.email) {
+        setUserEmail(user.email);
+        if (pData?.id) {
+          const status = await checkUserWaitlistStatus(pData.id, initSize || null, user.email);
+          if (status.onWaitlist) {
+            setNotifySuccess(true);
+          }
+        }
+      }
+      if (pData?.image_url) setActiveImg(pData.image_url);
+      setSelectedSize(initSize);
       setLoading(false);
     });
   }, [params.id]);
@@ -64,19 +114,19 @@ export default function ProductDetail() {
   );
   if (!product) return <div className="pt-32 pb-24 min-h-[500px] flex items-center justify-center text-forest-deep text-xl">Product not found.</div>;
 
-  let meta: any = {};
-  try { meta = JSON.parse(product.description || '{}') } catch (e) {}
+  let meta: ProductMeta = {};
+  try { meta = JSON.parse(product.description || '{}') } catch {}
   
-  const variants = meta.sizes?.length > 0 ? meta.sizes : (product.variants || []);
+  const variants: Variant[] = (meta.sizes?.length ?? 0) > 0 ? (meta.sizes as Variant[]) : (product.variants || []);
   const category = product.short_description || meta.category || 'Premium Makhana';
-  const currentVariant = variants.find((v: any) => v.size === selectedSize) || variants[0] || { stock: product.stock_quantity || 0, price: product.price };
+  const currentVariant = variants.find((v) => v.size === selectedSize) || variants[0] || { stock: product.stock_quantity || 0, price: product.price };
   const currentStock = Number(currentVariant.stock) || 0;
   const currentPrice = currentVariant.price;
-  const metaSize = (meta.sizes || []).find((s: any) => s.size === selectedSize) || (meta.sizes || [])[0];
+  const metaSize = (meta.sizes || []).find((s) => s.size === selectedSize) || (meta.sizes || [])[0];
   const currentDiscount = metaSize?.discountedPrice || null;
   const nutrition = meta.nutrition || { calories: '347 kcal', protein: '9.7g', carbohydrate: '76.9g', fat: '0.1g' };
-  const images = meta.images?.length > 0 ? meta.images : [product.image_url].filter(Boolean);
-  const relatedProducts = allProducts.filter((p: any) => p.id !== product.id).slice(0, 4);
+  const images = (meta.images?.length ?? 0) > 0 ? (meta.images as string[]) : [product.image_url].filter(Boolean);
+  const relatedProducts = allProducts.filter((p) => p.is_active !== false && p.id !== product.id).slice(0, 4);
 
   const handleAddToCart = () => {
     addToCart({ product, quantity: qty, size: selectedSize || undefined, price_at_time: currentDiscount || currentPrice });
@@ -116,7 +166,7 @@ export default function ProductDetail() {
                 src={activeImg || product.image_url} 
                 sizes="(max-width: 768px) 100vw, 60vw" 
                 priority 
-                onLoad={() => setImgLoading(false)}
+                onLoad={() => setLoadedImg(activeImg)}
               />
             </div>
             {images.length > 1 && (
@@ -145,7 +195,7 @@ export default function ProductDetail() {
               <label className="block font-label-lg text-label-lg text-forest-deep mb-3 uppercase tracking-wider">Size Selection</label>
               {variants.length > 0 && (
                 <div className="flex flex-wrap gap-3">
-                  {variants.map((v: any, idx: number) => (
+                  {variants.map((v, idx) => (
                     <button key={v.size || idx} onClick={() => setSelectedSize(v.size)} className={`px-6 py-2 border-2 ${selectedSize === v.size ? 'border-primary-custom bg-primary-custom/5 text-primary-custom' : 'border-outline-variant hover:border-primary-custom'} rounded-lg font-bold transition-all hover:scale-105 active:scale-95`}>{v.size}</button>
                   ))}
                 </div>
@@ -155,26 +205,75 @@ export default function ProductDetail() {
                   Only {currentStock} left in stock - order soon!
                 </div>
               )}
-              {currentStock <= 0 && (
-                <div className="text-vermillion-clay font-bold text-sm mt-3">
-                  Currently out of stock.
-                </div>
-              )}
             </StaggerItem>
             <StaggerItem className="flex flex-col gap-4 mb-8">
-              <div className="flex items-center gap-4">
-                <div className="flex items-center border border-outline-variant rounded-lg bg-white overflow-hidden">
-                  <button className="px-4 py-3 hover:bg-surface-container transition-colors disabled:opacity-50" disabled={currentStock <= 0} onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Decrease quantity"><Minus className="w-5 h-5" /></button>
-                  <input className="w-12 text-center border-none focus:ring-0 font-bold bg-transparent" min="1" max={currentStock > 0 ? currentStock : 1} type="number" value={qty} readOnly />
-                  <button className="px-4 py-3 hover:bg-surface-container transition-colors disabled:opacity-50" disabled={currentStock <= 0 || qty >= currentStock} onClick={() => setQty(qty + 1)} aria-label="Increase quantity"><Plus className="w-5 h-5" /></button>
+              {currentStock <= 0 ? (
+                <div className="w-full p-4 bg-vermillion-clay/5 border border-vermillion-clay/20 rounded-xl">
+                  <p className="font-bold text-vermillion-clay mb-2 text-sm flex items-center gap-2">
+                    <AlertTriangle className="w-4 h-4" /> This item is currently out of stock.
+                  </p>
+                  {!notifySuccess ? (
+                    !userEmail ? (
+                      <div className="mt-3 p-3 bg-white/50 border border-outline-variant/30 rounded-lg text-sm text-on-surface-variant font-medium flex items-center gap-2">
+                        <span>Please log in to be notified when this is back in stock.</span>
+                        <Link href="/login" className="text-forest-deep font-bold hover:underline">Log in</Link>
+                      </div>
+                    ) : (
+                      <form 
+                        onSubmit={async (e) => {
+                          e.preventDefault();
+                          const emailToUse = userEmail || notifyEmail;
+                          if (!emailToUse) return;
+                          setNotifyLoading(true);
+                          const res = await requestStockNotification(product.id, selectedSize, emailToUse);
+                          if (res.success) {
+                            setNotifySuccess(true);
+                            showToast("You're on the list!", "success");
+                          } else {
+                            showToast(res.error || "Failed to submit", "error");
+                            if (res.error === 'You are already on the waitlist for this item.') {
+                              setNotifySuccess(true);
+                            }
+                          }
+                          setNotifyLoading(false);
+                        }}
+                        className="flex flex-col sm:flex-row gap-2 mt-3"
+                      >
+                        <div className="flex-1 flex items-center bg-white border border-outline-variant/30 px-4 py-2.5 rounded-lg text-sm text-on-surface-variant font-medium">
+                          Signed in as {userEmail}
+                        </div>
+                        <button 
+                          type="submit" 
+                          disabled={notifyLoading}
+                          className="bg-forest-deep text-white px-6 py-2.5 rounded-lg font-bold text-sm disabled:opacity-50 transition-all hover:bg-forest-deep/90 active:scale-95 whitespace-nowrap"
+                        >
+                          {notifyLoading ? 'Submitting...' : 'Notify Me'}
+                        </button>
+                      </form>
+                    )
+                  ) : (
+                    <p className="text-sm text-forest-deep font-bold mt-2 flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500" /> You&apos;re on the waitlist! We&apos;ll email you.
+                    </p>
+                  )}
                 </div>
-                <button onClick={handleAddToCart} disabled={currentStock <= 0} className="flex-1 bg-forest-deep text-white font-bold py-3.5 rounded-lg hover:bg-forest-deep/90 active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
-                  <ShoppingBag className="w-5 h-5" /> {currentStock <= 0 ? 'OUT OF STOCK' : 'ADD TO CART'}
-                </button>
-              </div>
-              <button onClick={handleBuyNow} disabled={currentStock <= 0} className="w-full bg-gold-accent text-forest-deep font-bold py-3.5 rounded-lg hover:bg-gold-accent/90 active:scale-[0.98] transition-all uppercase tracking-widest shadow-md shadow-gold-accent/20 disabled:opacity-50 disabled:cursor-not-allowed">
-                BUY IT NOW
-              </button>
+              ) : (
+                <>
+                  <div className="flex items-center gap-4">
+                    <div className="flex items-center border border-outline-variant rounded-lg bg-white overflow-hidden">
+                      <button className="px-4 py-3 hover:bg-surface-container transition-colors disabled:opacity-50" disabled={currentStock <= 0} onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Decrease quantity"><Minus className="w-5 h-5" /></button>
+                      <input className="w-12 text-center border-none focus:ring-0 font-bold bg-transparent" min="1" max={currentStock > 0 ? currentStock : 1} type="number" value={qty} readOnly />
+                      <button className="px-4 py-3 hover:bg-surface-container transition-colors disabled:opacity-50" disabled={currentStock <= 0 || qty >= currentStock} onClick={() => setQty(qty + 1)} aria-label="Increase quantity"><Plus className="w-5 h-5" /></button>
+                    </div>
+                    <button onClick={handleAddToCart} disabled={currentStock <= 0} className="flex-1 bg-forest-deep text-white font-bold py-3.5 rounded-lg hover:bg-forest-deep/90 active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                      <ShoppingBag className="w-5 h-5" /> ADD TO CART
+                    </button>
+                  </div>
+                  <button onClick={handleBuyNow} disabled={currentStock <= 0} className="w-full bg-gold-accent text-forest-deep font-bold py-3.5 rounded-lg hover:bg-gold-accent/90 active:scale-[0.98] transition-all uppercase tracking-widest shadow-md shadow-gold-accent/20 disabled:opacity-50 disabled:cursor-not-allowed">
+                    BUY IT NOW
+                  </button>
+                </>
+              )}
 
               <div className="mt-4 p-5 bg-surface-container-lowest border border-outline-variant/30 rounded-xl">
                 <label className="block font-label-lg text-forest-deep mb-2">Check Delivery</label>

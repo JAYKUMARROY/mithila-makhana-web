@@ -1,5 +1,5 @@
 "use client"
-import { AlertTriangle, X } from 'lucide-react'
+import { AlertTriangle } from 'lucide-react'
 
 type ConfirmationDialogProps = {
   isOpen: boolean;
@@ -29,7 +29,7 @@ export function ConfirmationDialog({
       <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         <div className="p-6">
           <div className="flex items-start gap-4">
-            <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${isDestructive ? 'bg-error/10 text-error' : 'bg-primary-custom/10 text-primary-custom'}`}>
+            <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${isDestructive ? 'bg-error-custom/10 text-error-custom' : 'bg-primary-custom/10 text-primary-custom'}`}>
               <AlertTriangle className="w-5 h-5" />
             </div>
             <div className="flex-1">
@@ -47,7 +47,7 @@ export function ConfirmationDialog({
           </button>
           <button 
             onClick={onConfirm}
-            className={`px-4 py-2 rounded-xl font-label-md transition-colors shadow-sm ${isDestructive ? 'bg-error text-white hover:bg-error/90' : 'bg-forest-deep text-white hover:bg-primary-custom'}`}
+            className={`px-4 py-2 rounded-xl font-label-md transition-colors shadow-sm ${isDestructive ? 'bg-error-custom text-white hover:bg-error-custom/90' : 'bg-forest-deep text-white hover:bg-primary-custom'}`}
           >
             {confirmText}
           </button>

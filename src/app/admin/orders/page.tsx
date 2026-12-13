@@ -1,10 +1,28 @@
 "use client"
 import { useState, useEffect } from 'react'
-import { Download, Search, FilterX, MoreVertical, ChevronLeft, ChevronRight, TrendingUp, FileText, Package, Send, CheckCircle2, Clock, AlertCircle, ShoppingBag, Banknote, ShieldAlert } from 'lucide-react'
-import { getAllOrders, updateOrderStatus, pushOrderToShipmozo } from '@/app/actions/orders'
+import { Download, Search, FilterX, TrendingUp, FileText, Package, CheckCircle2, ShoppingBag, Banknote, ShieldAlert } from 'lucide-react'
+import { getAllOrders, updateOrderStatus } from '@/app/actions/orders'
+
+interface OrderItem {
+  quantity: number
+  size?: string
+  product?: { name?: string }
+}
+
+interface Order {
+  id: string
+  status: string
+  payment_status?: string
+  total_amount: number
+  created_at: string
+  shipmozo_order_id?: string | null
+  awb_number?: string | null
+  profile?: { name?: string; email?: string } | null
+  order_items?: OrderItem[]
+}
 
 export default function OrderManagement() {
-  const [orders, setOrders] = useState<any[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Filter States
@@ -13,28 +31,18 @@ export default function OrderManagement() {
   const [paymentFilter, setPaymentFilter] = useState('All Payments');
 
   useEffect(() => {
-    fetchOrders();
+    let cancelled = false;
+    getAllOrders().then(data => {
+      if (cancelled) return;
+      setOrders(data as Order[]);
+      setLoading(false);
+    });
+    return () => { cancelled = true };
   }, []);
-
-  const fetchOrders = async () => {
-    const data = await getAllOrders();
-    setOrders(data);
-    setLoading(false);
-  }
 
   const handleStatusChange = async (id: string, status: string) => {
     await updateOrderStatus(id, status);
-    fetchOrders();
-  };
-
-  const handlePushShipmozo = async (id: string) => {
-    const res = await pushOrderToShipmozo(id);
-    if (res.error) {
-      alert(`Error: ${res.error}`);
-    } else {
-      alert('Successfully pushed to Shipmozo!');
-      fetchOrders();
-    }
+    setOrders(await getAllOrders() as Order[]);
   };
 
   const filteredOrders = orders.filter(order => {
@@ -44,7 +52,7 @@ export default function OrderManagement() {
     
     const matchesStatus = statusFilter === 'All Statuses' || order.status.toLowerCase() === statusFilter.toLowerCase();
     const matchesPayment = paymentFilter === 'All Payments' || 
-      (paymentFilter === 'PAID' && ['PAID', 'COMPLETED', 'SUCCESS'].includes(order.payment_status?.toUpperCase())) ||
+      (paymentFilter === 'PAID' && ['PAID', 'COMPLETED', 'SUCCESS'].includes(order.payment_status?.toUpperCase() ?? '')) ||
       (paymentFilter === 'PENDING' && order.payment_status?.toUpperCase() === 'PENDING');
 
     return matchesSearch && matchesStatus && matchesPayment;
@@ -87,17 +95,6 @@ export default function OrderManagement() {
     link.click();
     document.body.removeChild(link);
   };
-
-  const getStatusBadge = (status: string) => {
-    switch(status) {
-      case 'DELIVERED': return <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold uppercase tracking-wider"><CheckCircle2 className="w-3 h-3" /> Delivered</span>;
-      case 'SHIPPED': return <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-bold uppercase tracking-wider"><Package className="w-3 h-3" /> Shipped</span>;
-      case 'PROCESSING': return <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold uppercase tracking-wider"><Clock className="w-3 h-3" /> Processing</span>;
-      case 'PENDING': return <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-surface-container text-on-surface-variant border border-outline-variant/30 text-[10px] font-bold uppercase tracking-wider"><Clock className="w-3 h-3" /> Pending</span>;
-      case 'CANCELLED': return <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold uppercase tracking-wider"><AlertCircle className="w-3 h-3" /> Cancelled</span>;
-      default: return <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-surface-container text-on-surface-variant text-[10px] font-bold uppercase tracking-wider">{status}</span>;
-    }
-  }
 
   const activeOrdersCount = orders.filter(o => ['PENDING', 'PROCESSING', 'SHIPPED'].includes(o.status)).length;
   const pendingPaymentCount = orders.filter(o => o.payment_status === 'PENDING').length;
@@ -213,6 +210,7 @@ export default function OrderManagement() {
             <thead className="bg-surface-container-low/30 text-on-surface-variant text-[11px] uppercase tracking-wider font-bold">
               <tr>
                 <th className="px-8 py-5">Order Identifiers</th>
+                <th className="px-8 py-5">Products Ordered</th>
                 <th className="px-8 py-5">Date & Amount</th>
                 <th className="px-8 py-5 text-center">Payment</th>
                 <th className="px-8 py-5 text-center">Fulfillment Status</th>
@@ -222,7 +220,7 @@ export default function OrderManagement() {
             <tbody className="divide-y divide-outline-variant/10 text-sm">
               {loading ? (
                 <tr>
-                  <td colSpan={5} className="px-8 py-20 text-center">
+                  <td colSpan={6} className="px-8 py-20 text-center">
                     <div className="flex flex-col items-center justify-center text-on-surface-variant">
                       <div className="w-8 h-8 border-4 border-primary-custom border-t-transparent rounded-full animate-spin mb-4 opacity-70"></div>
                       <p className="font-label-md">Loading orders database...</p>
@@ -231,11 +229,11 @@ export default function OrderManagement() {
                 </tr>
               ) : filteredOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-8 py-20 text-center">
+                  <td colSpan={6} className="px-8 py-20 text-center">
                     <div className="flex flex-col items-center justify-center text-on-surface-variant opacity-60">
                       <ShoppingBag className="w-16 h-16 mb-4 opacity-50 text-outline-variant" />
                       <p className="font-label-lg text-lg mb-1">No orders found</p>
-                      <p className="font-body-sm">We couldn't find any orders matching your criteria.</p>
+                      <p className="font-body-sm">We couldn&apos;t find any orders matching your criteria.</p>
                     </div>
                   </td>
                 </tr>
@@ -245,24 +243,39 @@ export default function OrderManagement() {
                   
                   return (
                   <tr key={order.id} className="hover:bg-surface-container-lowest/80 transition-colors group">
-                    <td className="px-8 py-5">
+                    <td className="px-8 py-3">
                       <div className="flex items-center gap-4">
                         <div className="w-10 h-10 rounded-2xl flex items-center justify-center font-bold text-sm flex-shrink-0 shadow-sm border bg-surface-container text-on-surface-variant border-outline-variant/20">
                           {initials}
                         </div>
                         <div>
                           <p className="font-headline-md text-base text-forest-deep mb-0.5">{order.profile?.name || 'Guest User'}</p>
-                          <p className="text-[10px] font-mono text-on-surface-variant/70 bg-surface-container-low px-1.5 py-0.5 rounded inline-block border border-outline-variant/20">
+                          <p className="text-[10px] font-mono text-on-surface-variant/70 bg-surface-container-low px-1.5 py-0.5 rounded inline-block border border-outline-variant/20 mb-2">
                             #{order.id.replace(/-/g, '').substring(0, 10).toUpperCase()}
                           </p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-8 py-5">
+                    <td className="px-8 py-3">
+                      {order.order_items && order.order_items.length > 0 ? (
+                        <div className="flex flex-col gap-1.5">
+                          {order.order_items.map((item, idx) => (
+                            <div key={idx} className="text-[11px] text-on-surface-variant flex items-center gap-1.5 bg-surface-container-low/50 w-fit px-2.5 py-1.5 rounded-md border border-outline-variant/10">
+                              <span className="font-bold text-forest-deep bg-surface-container px-1.5 py-0.5 rounded text-[10px]">{item.quantity}x</span> 
+                              <span className="truncate max-w-[150px] sm:max-w-[200px] font-medium">{item.product?.name || 'Unknown Product'}</span>
+                              <span className="text-[9px] uppercase font-bold text-on-surface-variant/70 bg-white px-1 py-0.5 rounded shadow-sm border border-outline-variant/5">{item.size}</span>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <span className="text-xs text-on-surface-variant/50 italic">No items found</span>
+                      )}
+                    </td>
+                    <td className="px-8 py-3">
                       <p className="font-bold text-forest-deep mb-0.5">₹{order.total_amount.toLocaleString()}</p>
                       <p className="text-xs text-on-surface-variant">{new Date(order.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
                     </td>
-                    <td className="px-8 py-5 text-center">
+                    <td className="px-8 py-3 text-center">
                       <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider border ${
                         order.payment_status === 'PAID' || order.payment_status === 'COMPLETED' || order.payment_status === 'SUCCESS'
                           ? 'bg-emerald-50 text-emerald-700 border-emerald-200' 
@@ -272,7 +285,7 @@ export default function OrderManagement() {
                         {order.payment_status}
                       </span>
                     </td>
-                    <td className="px-8 py-5 text-center">
+                    <td className="px-8 py-3 text-center">
                       <div className="inline-flex relative group/select">
                         <select 
                           value={order.status}
@@ -302,7 +315,7 @@ export default function OrderManagement() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-8 py-5 text-right">
+                    <td className="px-8 py-3 text-right">
                       <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
 
                         <a 

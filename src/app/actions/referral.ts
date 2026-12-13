@@ -141,7 +141,14 @@ export async function validateReferralCode(code: string) {
     return { valid: false, error: 'This referral code has reached its daily limit' }
   }
 
-  return { valid: true, referrerName: referrer.name }
+  // Mask the referrer's name so an arbitrary visitor entering a code cannot
+  // harvest the full name tied to it (only enough to recognise their referrer).
+  const rawName: string = (referrer.name || '').trim()
+  const maskedName = rawName
+    ? rawName.charAt(0).toUpperCase() + (rawName.length > 1 ? '***' : '')
+    : 'a friend'
+
+  return { valid: true, referrerName: maskedName }
 }
 
 export async function creditReferrerReward(orderId: string) {
@@ -184,53 +191,22 @@ export async function creditReferrerReward(orderId: string) {
     return { success: false, error: 'Not the first qualifying order' }
   }
 
-  // 4. Credit the referrer
-  const rewardAmount = 50
-  const expiresAt = new Date()
-  expiresAt.setDate(expiresAt.getDate() + 30) // Expires in 30 days
+  // 4. Credit the referrer atomically. The RPC claims the PENDING ledger row
+  // and credits the wallet in a single transaction, so concurrent/duplicate
+  // calls (e.g. status toggled to DELIVERED twice) cannot double-credit.
+  const { data: credited, error: rpcError } = await supabase.rpc('claim_and_credit_referral', {
+    p_referred_id: order.user_id,
+    p_order_id: orderId
+  })
 
-  // Get current referrer wallet balance
-  const { data: referrerProfile } = await supabase
-    .from('profiles')
-    .select('wallet_balance')
-    .eq('id', ledger.referrer_id)
-    .single()
+  if (rpcError) {
+    console.error('claim_and_credit_referral failed:', rpcError.message)
+    return { success: false, error: 'Failed to credit referral reward' }
+  }
 
-  const currentBalance = referrerProfile?.wallet_balance || 0
-  const newBalance = currentBalance + rewardAmount
-
-  // Insert wallet transaction
-  const { error: txError } = await supabase
-    .from('wallet_transactions')
-    .insert({
-      user_id: ledger.referrer_id,
-      type: 'CREDIT',
-      amount: rewardAmount,
-      balance_after: newBalance,
-      source: 'REFERRAL_REWARD',
-      reference_id: ledger.id,
-      description: 'Referral reward for successful first order',
-      expires_at: expiresAt.toISOString(),
-      remaining_amount: rewardAmount
-    })
-
-  if (txError) return { success: false, error: 'Failed to record transaction' }
-
-  // Update referrer profile
-  await supabase
-    .from('profiles')
-    .update({ wallet_balance: newBalance })
-    .eq('id', ledger.referrer_id)
-
-  // Update referral ledger
-  await supabase
-    .from('referral_ledger')
-    .update({ 
-      status: 'COMPLETED', 
-      reward_credited: true,
-      order_id: orderId
-    })
-    .eq('id', ledger.id)
+  if (credited !== true) {
+    return { success: false, error: 'Reward already credited or nothing pending' }
+  }
 
   return { success: true }
 }

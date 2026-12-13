@@ -9,6 +9,20 @@ import { PaymentModal } from '@/components/payment-modal'
 import { ArrowRight, ShieldCheck } from 'lucide-react'
 import { validateCheckout } from '@/app/actions/orders'
 
+interface Address {
+  id: string;
+  name: string;
+  phone: string;
+  address: string;
+  city: string;
+  state?: string;
+  zip?: string;
+  pincode?: string;
+  isDefault?: boolean;
+}
+
+type UserProfile = NonNullable<Awaited<ReturnType<typeof getProfile>>>;
+
 export function CheckoutFlow({ 
   onBack, 
   isLoggedIn 
@@ -22,7 +36,7 @@ export function CheckoutFlow({
   
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [shippingAddress, setShippingAddress] = useState({ name: '', address: '', city: '', state: '', pincode: '', phone: '' });
-  const [userProfile, setUserProfile] = useState<any>(null);
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [selectedAddressId, setSelectedAddressId] = useState<string>('');
   const [isAddingNewAddress, setIsAddingNewAddress] = useState(false);
   const [showPaymentSimulation, setShowPaymentSimulation] = useState(false);
@@ -34,7 +48,7 @@ export function CheckoutFlow({
       getProfile().then(p => {
         setUserProfile(p);
         if (p?.addresses?.length > 0) {
-          const defaultAddr = p!.addresses.find((a:any) => a.isDefault) || p!.addresses[0];
+          const defaultAddr = p!.addresses.find((a: Address) => a.isDefault) || p!.addresses[0];
           setSelectedAddressId(defaultAddr.id);
           setIsAddingNewAddress(false);
         } else {
@@ -46,11 +60,9 @@ export function CheckoutFlow({
 
   const maxUsableWallet = userProfile ? Math.min(userProfile.wallet_balance, Math.floor(cartItems.reduce((acc, item) => acc + item.price_at_time * item.quantity, 0) * 0.7)) : 0;
 
-  useEffect(() => {
-    if (walletAmountToUse > maxUsableWallet) {
-      setWalletAmountToUse(maxUsableWallet);
-    }
-  }, [maxUsableWallet, walletAmountToUse]);
+  if (walletAmountToUse > maxUsableWallet) {
+    setWalletAmountToUse(maxUsableWallet);
+  }
 
   const handleCheckoutSubmit = async () => {
     if (isAddingNewAddress) {
@@ -67,7 +79,7 @@ export function CheckoutFlow({
         return;
       }
     } else {
-      const selected = userProfile?.addresses?.find((a:any) => a.id === selectedAddressId);
+      const selected = userProfile?.addresses?.find((a: Address) => a.id === selectedAddressId);
       if (!selected) {
         showToast("Please select a shipping address", 'error');
         return;
@@ -107,11 +119,11 @@ export function CheckoutFlow({
 
     setIsCheckingOut(true);
     try {
-      let finalAddress: any = null;
+      let finalAddress: Record<string, string | undefined>;
       if (isAddingNewAddress) {
         finalAddress = { ...shippingAddress, zip: shippingAddress.pincode };
       } else {
-        const selected = userProfile?.addresses?.find((a:any) => a.id === selectedAddressId);
+        const selected = userProfile?.addresses?.find((a: Address) => a.id === selectedAddressId);
         finalAddress = { name: selected.name, address: selected.address, city: selected.city, pincode: selected.zip || selected.pincode, phone: selected.phone };
       }
 
@@ -160,7 +172,7 @@ export function CheckoutFlow({
         router.push('/order-history');
         setIsCartOpen(false);
       }
-    } catch (e) {
+    } catch {
       showToast("Something went wrong", 'error');
     }
     setIsCheckingOut(false);
@@ -179,9 +191,9 @@ export function CheckoutFlow({
       <div className="flex-1 overflow-y-auto space-y-6 custom-scrollbar pb-6">
         <h3 className="font-headline-md text-forest-deep text-lg">Select Shipping Address</h3>
         
-        {userProfile?.addresses?.length > 0 && !isAddingNewAddress && (
+        {userProfile && userProfile.addresses?.length > 0 && !isAddingNewAddress && (
           <div className="space-y-4">
-            {userProfile.addresses.map((addr: any) => (
+            {userProfile.addresses.map((addr: Address) => (
               <div 
                 key={addr.id} 
                 onClick={() => setSelectedAddressId(addr.id)}

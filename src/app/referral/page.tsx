@@ -5,6 +5,7 @@ import { Gift, Users, Copy, Share2, CheckCircle, Clock, Wallet, ExternalLink, Ar
 import { getReferralStats } from '@/app/actions/referral'
 import Link from 'next/link'
 import { useToast } from '@/components/toast'
+import { ReferralSkeleton } from '@/components/account-skeletons'
 
 interface ReferralHistoryItem {
   id: string
@@ -72,11 +73,7 @@ export default function ReferralDashboard() {
   }
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-cream-bg flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-primary-custom border-t-transparent rounded-full animate-spin"></div>
-      </div>
-    )
+    return <ReferralSkeleton />
   }
 
   return (

@@ -8,6 +8,7 @@ import { useToast } from '@/components/toast'
 import { PaymentModal } from '@/components/payment-modal'
 import { ArrowRight, ShieldCheck } from 'lucide-react'
 import { validateCheckout } from '@/app/actions/orders'
+import { Skeleton, SkeletonRegion } from '@/components/ui/skeleton'
 
 interface Address {
   id: string;
@@ -37,6 +38,7 @@ export function CheckoutFlow({
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [shippingAddress, setShippingAddress] = useState({ name: '', address: '', city: '', state: '', pincode: '', phone: '' });
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  const [profileLoaded, setProfileLoaded] = useState(false);
   const [selectedAddressId, setSelectedAddressId] = useState<string>('');
   const [isAddingNewAddress, setIsAddingNewAddress] = useState(false);
   const [showPaymentSimulation, setShowPaymentSimulation] = useState(false);
@@ -54,7 +56,7 @@ export function CheckoutFlow({
         } else {
           setIsAddingNewAddress(true);
         }
-      });
+      }).finally(() => setProfileLoaded(true));
     }
   }, [isLoggedIn]);
 
@@ -190,6 +192,22 @@ export function CheckoutFlow({
     <div className="flex flex-col h-full">
       <div className="flex-1 overflow-y-auto space-y-6 custom-scrollbar pb-6">
         <h3 className="font-headline-md text-forest-deep text-lg">Select Shipping Address</h3>
+
+        {isLoggedIn && !profileLoaded && !isAddingNewAddress && (
+          <SkeletonRegion label="Loading saved addresses" className="space-y-4">
+            {Array.from({ length: 2 }).map((_, i) => (
+              <div key={i} className="p-5 border border-outline-variant/30 rounded-xl space-y-3">
+                <div className="flex justify-between items-center">
+                  <Skeleton className="h-5 w-32" />
+                  <Skeleton className="h-5 w-5 rounded-full" />
+                </div>
+                <Skeleton className="h-3 w-24" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-2/3" />
+              </div>
+            ))}
+          </SkeletonRegion>
+        )}
         
         {userProfile && userProfile.addresses?.length > 0 && !isAddingNewAddress && (
           <div className="space-y-4">

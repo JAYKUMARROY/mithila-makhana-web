@@ -32,6 +32,7 @@ export function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [walletBalance, setWalletBalance] = useState<number>(0);
   const [allProducts, setAllProducts] = useState<NavProduct[]>([]);
+  const [productsLoading, setProductsLoading] = useState(true);
   const { cartItems, isCartOpen, setIsCartOpen } = useCart();
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -59,7 +60,9 @@ export function Navbar() {
         setWalletBalance(0);
       }
     });
-    getPublicProducts().then(res => setAllProducts(res.data || []));
+    getPublicProducts()
+      .then(res => setAllProducts(res.data || []))
+      .finally(() => setProductsLoading(false));
     return () => subscription.unsubscribe();
   }, [supabase]);
 
@@ -163,6 +166,7 @@ export function Navbar() {
         isOpen={isSearchOpen} 
         onClose={() => setIsSearchOpen(false)} 
         allProducts={allProducts} 
+        isLoading={productsLoading}
       />
       
       <CartDrawer 

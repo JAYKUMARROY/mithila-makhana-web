@@ -2,6 +2,7 @@
 
 import { use, useEffect, useState } from 'react'
 import { getOrderById } from '@/app/actions/orders'
+import { InvoiceDocumentSkeleton } from '@/components/account-skeletons'
 
 interface OrderItem {
   price_at_time: number;
@@ -48,7 +49,7 @@ export default function TaxInvoicePage({ params }: { params: Promise<{ id: strin
     });
   }, [unwrappedParams.id]);
 
-  if (loading) return <div className="p-12 text-center font-body-md text-on-surface-variant">Generating Tax Invoice...</div>;
+  if (loading) return <InvoiceDocumentSkeleton />;
   if (!order) return <div className="p-12 text-center font-body-md text-error">Order not found</div>;
 
   const invoiceDate = new Date(order.created_at).toLocaleDateString('en-IN', {

@@ -4,6 +4,7 @@ import { getWaitlistSummary, markWaitlistAsNotified } from '@/app/actions/notifi
 import { useToast } from '@/components/toast'
 import { Bell, Copy, CheckCircle, Clock, Package, Users } from 'lucide-react'
 import Image from 'next/image'
+import { Skeleton, SkeletonRegion } from '@/components/ui/skeleton'
 
 interface WaitlistItem {
   product_id: string
@@ -103,10 +104,18 @@ export default function AdminWaitlistPage() {
 
       {/* Main Content Area */}
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-20 opacity-70">
-          <div className="w-12 h-12 border-4 border-gold-accent border-t-transparent rounded-full animate-spin mb-6"></div>
-          <p className="text-on-surface-variant font-headline-md animate-pulse">Aggregating waitlist data...</p>
-        </div>
+        <SkeletonRegion label="Loading waitlist" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="bg-surface-container-lowest rounded-3xl border border-outline-variant/30 overflow-hidden flex flex-col">
+              <Skeleton className="h-48 w-full rounded-none" />
+              <div className="p-6 space-y-4">
+                <Skeleton className="h-6 w-2/3" />
+                <Skeleton className="h-4 w-1/3" />
+                <Skeleton className="h-12 w-full rounded-xl" />
+              </div>
+            </div>
+          ))}
+        </SkeletonRegion>
       ) : waitlist.length === 0 ? (
         <div className="bg-surface-container-lowest border border-outline-variant/30 rounded-[2.5rem] p-20 text-center flex flex-col items-center justify-center shadow-sm">
           <div className="w-24 h-24 bg-emerald-50 rounded-full flex items-center justify-center mb-6 shadow-inner">

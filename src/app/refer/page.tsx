@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import { Gift, CheckCircle, ShoppingBag, Sparkles, XCircle } from 'lucide-react'
 import { validateReferralCode } from '@/app/actions/referral'
 import Link from 'next/link'
+import { ReferLandingSkeleton } from '@/components/account-skeletons'
 
 function ReferContent() {
   const searchParams = useSearchParams()
@@ -161,11 +162,7 @@ function ReferContent() {
 
 export default function ReferLandingPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen bg-cream-bg flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-primary-custom border-t-transparent rounded-full animate-spin"></div>
-      </div>
-    }>
+    <Suspense fallback={<ReferLandingSkeleton />}>
       <ReferContent />
     </Suspense>
   )

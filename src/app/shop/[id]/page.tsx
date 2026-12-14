@@ -11,6 +11,7 @@ import { getUser } from '@/app/actions/auth'
 import { useCart } from '@/components/cart-context'
 import { useToast } from '@/components/toast'
 import { useParams } from 'next/navigation'
+import { ProductDetailSkeleton } from '@/components/page-skeletons'
 
 interface Variant {
   size: string;
@@ -98,20 +99,7 @@ export default function ProductDetail() {
     });
   }, [params.id]);
 
-  if (loading) return (
-    <div className="pt-32 pb-24 min-h-[500px] flex items-start justify-center max-w-[1280px] mx-auto px-6">
-      <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-12 animate-pulse">
-        <div className="lg:col-span-7 h-[320px] min-[480px]:h-[400px] md:h-[480px] lg:h-[600px] bg-surface-container-low rounded-[32px]"></div>
-        <div className="lg:col-span-5 space-y-6 pt-4">
-          <div className="h-10 bg-surface-container-low rounded-lg w-3/4"></div>
-          <div className="h-12 bg-surface-container-low rounded-lg w-1/3"></div>
-          <div className="h-8 bg-surface-container-low rounded-lg w-1/2"></div>
-          <div className="h-14 bg-surface-container-low rounded-lg w-full mt-12"></div>
-          <div className="h-14 bg-surface-container-low rounded-lg w-full"></div>
-        </div>
-      </div>
-    </div>
-  );
+  if (loading) return <ProductDetailSkeleton />;
   if (!product) return <div className="pt-32 pb-24 min-h-[500px] flex items-center justify-center text-forest-deep text-xl">Product not found.</div>;
 
   let meta: ProductMeta = {};

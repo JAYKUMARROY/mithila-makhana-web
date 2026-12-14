@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import { Plus, Search, FilterX, Edit, Trash2, X, Upload, PackageSearch, Package, Image as ImageIcon, Eye, EyeOff } from 'lucide-react'
 import { getProducts, addProduct, updateProduct, deleteStorageImage } from '@/app/actions/products'
 import { useToast } from '@/components/toast'
+import { TableSkeleton } from '@/components/ui/skeleton'
 
 interface SizeRow {
   size: string
@@ -485,14 +486,12 @@ export default function ProductManagement() {
             </thead>
             <tbody className="divide-y divide-outline-variant/10 text-sm">
               {loading ? (
-                <tr>
-                  <td colSpan={5} className="px-8 py-20 text-center">
-                    <div className="flex flex-col items-center justify-center text-on-surface-variant">
-                      <div className="w-8 h-8 border-4 border-primary-custom border-t-transparent rounded-full animate-spin mb-4 opacity-70"></div>
-                      <p className="font-label-md">Loading products...</p>
-                    </div>
-                  </td>
-                </tr>
+                <>
+                  <tr role="status" aria-busy="true">
+                    <td colSpan={5} className="p-0"><span className="sr-only">Loading products</span></td>
+                  </tr>
+                  <TableSkeleton rows={8} cols={5} asRows />
+                </>
               ) : filteredProducts.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-8 py-20 text-center">

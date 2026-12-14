@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { Search, Users as UsersIcon, ShieldAlert, ShieldCheck, UserCog, UserCheck, UserMinus, RefreshCw } from 'lucide-react'
 import { getAllUsers, updateUserStatus } from '@/app/actions/users'
+import { TableSkeleton } from '@/components/ui/skeleton'
 
 interface UserRecord {
   id: string
@@ -135,14 +136,12 @@ export default function UsersPage() {
             </thead>
             <tbody className="divide-y divide-outline-variant/10 text-sm">
               {loading ? (
-                <tr>
-                  <td colSpan={7} className="px-8 py-20 text-center">
-                    <div className="flex flex-col items-center justify-center text-on-surface-variant">
-                      <RefreshCw className="w-8 h-8 animate-spin mb-4 text-primary-custom opacity-50" />
-                      <p className="font-label-md">Loading customer directory...</p>
-                    </div>
-                  </td>
-                </tr>
+                <>
+                  <tr role="status" aria-busy="true">
+                    <td colSpan={7} className="p-0"><span className="sr-only">Loading customers</span></td>
+                  </tr>
+                  <TableSkeleton rows={8} cols={7} asRows />
+                </>
               ) : filteredUsers.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-8 py-20 text-center">

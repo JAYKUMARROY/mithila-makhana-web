@@ -6,6 +6,7 @@ import { login, signup } from '@/app/actions/auth'
 import { validateReferralCode } from '@/app/actions/referral'
 import { CheckCircle, XCircle } from 'lucide-react'
 import { useToast } from '@/components/toast'
+import { AuthCardSkeleton } from '@/components/page-skeletons'
 
 function LoginContent() {
   const { showToast } = useToast();
@@ -267,11 +268,7 @@ function LoginContent() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-primary-custom border-t-transparent rounded-full animate-spin"></div>
-      </div>
-    }>
+    <Suspense fallback={<AuthCardSkeleton />}>
       <LoginContent />
     </Suspense>
   )

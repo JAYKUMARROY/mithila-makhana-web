@@ -4,6 +4,7 @@ import { useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { getOrderLabel } from '@/app/actions/shipmozo'
 import { ArrowLeft, Printer } from 'lucide-react'
+import { BulkLabelsSkeleton } from '@/components/account-skeletons'
 
 export default function BulkInvoicePage() {
   const searchParams = useSearchParams()
@@ -46,15 +47,7 @@ export default function BulkInvoicePage() {
   }, [awbs])
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-cream-bg flex items-center justify-center font-body-md">
-        <div className="text-center">
-          <div className="w-12 h-12 border-4 border-primary-custom border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-forest-deep font-label-lg">Generating Bulk Labels from Shipmozo...</p>
-          <p className="text-on-surface-variant text-sm mt-2">This may take a moment for multiple AWBs.</p>
-        </div>
-      </div>
-    )
+    return <BulkLabelsSkeleton />
   }
 
   if (error || !pdfUrl) {

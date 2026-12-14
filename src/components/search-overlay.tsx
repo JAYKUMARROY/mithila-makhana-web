@@ -3,6 +3,7 @@ import { useState, useMemo } from 'react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { SearchIcon, X, ArrowRight } from 'lucide-react'
+import { Skeleton, SkeletonRegion } from '@/components/ui/skeleton'
 
 interface SearchProduct {
   id: string;
@@ -13,7 +14,7 @@ interface SearchProduct {
   price: number;
 }
 
-export function SearchOverlay({ isOpen, onClose, allProducts }: { isOpen: boolean, onClose: () => void, allProducts: SearchProduct[] }) {
+export function SearchOverlay({ isOpen, onClose, allProducts, isLoading = false }: { isOpen: boolean, onClose: () => void, allProducts: SearchProduct[], isLoading?: boolean }) {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -55,6 +56,18 @@ export function SearchOverlay({ isOpen, onClose, allProducts }: { isOpen: boolea
                 <button onClick={() => setSearchQuery('Honey')} className="px-4 py-2 bg-surface-container-low rounded-full text-sm hover:bg-surface-container transition-colors">Honey Glazed</button>
               </div>
             </div>
+          ) : isLoading ? (
+            <SkeletonRegion label="Loading products" className="p-2">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="p-4 flex items-center gap-4">
+                  <Skeleton className="w-16 h-16 rounded-lg shrink-0" />
+                  <div className="flex-1 space-y-2">
+                    <Skeleton className="h-4 w-2/3" />
+                    <Skeleton className="h-3 w-16" />
+                  </div>
+                </div>
+              ))}
+            </SkeletonRegion>
           ) : filteredProducts.length > 0 ? (
             <ul className="p-2">
               {filteredProducts.map((product) => (

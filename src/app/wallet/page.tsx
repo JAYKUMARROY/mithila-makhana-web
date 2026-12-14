@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { Wallet, ArrowUpRight, ArrowDownRight, Clock, Gift, ShoppingBag } from 'lucide-react'
 import { getWalletBalance, getWalletTransactions } from '@/app/actions/wallet'
 import Link from 'next/link'
+import { WalletSkeleton } from '@/components/account-skeletons'
 
 interface WalletTransaction {
   id: string
@@ -33,11 +34,7 @@ export default function WalletPage() {
   }, [])
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-cream-bg flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-primary-custom border-t-transparent rounded-full animate-spin"></div>
-      </div>
-    )
+    return <WalletSkeleton />
   }
 
   return (

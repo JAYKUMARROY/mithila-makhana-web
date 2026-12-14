@@ -4,6 +4,7 @@ import { Truck, Search, RefreshCw, Package, MapPin, Calculator, Printer, CheckCi
 import { getAllOrders, markLabelsAsPrinted } from '@/app/actions/orders'
 import { syncOrderAwb, checkPincodeServiceability, calculateShippingRate } from '@/app/actions/shipmozo'
 import { useToast } from '@/components/toast'
+import { TableSkeleton } from '@/components/ui/skeleton'
 
 interface ShipmentOrder {
   id: string
@@ -359,14 +360,12 @@ export default function ShipmentsManagement() {
             </thead>
             <tbody className="divide-y divide-outline-variant/10 text-sm">
               {loading ? (
-                <tr>
-                  <td colSpan={5} className="px-8 py-16 text-center">
-                    <div className="flex flex-col items-center justify-center text-on-surface-variant">
-                      <RefreshCw className="w-8 h-8 animate-spin mb-4 text-primary-custom opacity-50" />
-                      <p className="font-label-md">Loading shipments data...</p>
-                    </div>
-                  </td>
-                </tr>
+                <>
+                  <tr role="status" aria-busy="true">
+                    <td colSpan={5} className="p-0"><span className="sr-only">Loading shipments</span></td>
+                  </tr>
+                  <TableSkeleton rows={8} cols={5} asRows />
+                </>
               ) : filteredOrders.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-8 py-16 text-center">

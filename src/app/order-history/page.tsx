@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react'
 import { Package, Truck, CheckCircle2, ChevronRight, Eye, FileText } from 'lucide-react'
 import { getUserOrders } from '@/app/actions/orders'
 import { useCart } from '@/components/cart-context'
+import { OrderListSkeleton } from '@/components/account-skeletons'
 
 interface OrderItem {
   id?: string;
@@ -52,7 +53,7 @@ export default function OrderHistory() {
     });
   }, []);
 
-  if (loading) return <div className="pt-32 pb-24 min-h-[500px] flex items-center justify-center">Loading orders...</div>;
+  if (loading) return <OrderListSkeleton />;
 
   return (
     <main className="pt-32 pb-24 bg-cream-bg min-h-screen">

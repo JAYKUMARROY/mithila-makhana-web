@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import { Download, Search, FilterX, TrendingUp, FileText, Package, CheckCircle2, ShoppingBag, Banknote, ShieldAlert } from 'lucide-react'
 import { getAllOrders, updateOrderStatus } from '@/app/actions/orders'
+import { TableSkeleton } from '@/components/ui/skeleton'
 
 interface OrderItem {
   quantity: number
@@ -219,14 +220,12 @@ export default function OrderManagement() {
             </thead>
             <tbody className="divide-y divide-outline-variant/10 text-sm">
               {loading ? (
-                <tr>
-                  <td colSpan={6} className="px-8 py-20 text-center">
-                    <div className="flex flex-col items-center justify-center text-on-surface-variant">
-                      <div className="w-8 h-8 border-4 border-primary-custom border-t-transparent rounded-full animate-spin mb-4 opacity-70"></div>
-                      <p className="font-label-md">Loading orders database...</p>
-                    </div>
-                  </td>
-                </tr>
+                <>
+                  <tr role="status" aria-busy="true">
+                    <td colSpan={6} className="p-0"><span className="sr-only">Loading orders</span></td>
+                  </tr>
+                  <TableSkeleton rows={8} cols={6} asRows />
+                </>
               ) : filteredOrders.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-8 py-20 text-center">

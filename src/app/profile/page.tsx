@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { getProfile, updateProfile } from '@/app/actions/profile'
 import { useRouter } from 'next/navigation'
 import { useToast } from '@/components/toast'
+import { ProfileSkeleton } from '@/components/account-skeletons'
 
 interface Address {
   id: string;
@@ -102,7 +103,7 @@ export default function ProfilePage() {
     import('@/app/actions/profile').then(m => m.getProfile()).then(res => res && setProfile(p => ({...p, addresses: res.addresses})));
   }
 
-  if (loading) return <div className="pt-32 pb-24 min-h-screen flex items-center justify-center">Loading...</div>;
+  if (loading) return <ProfileSkeleton />;
 
   return (
     <main className="pt-32 pb-24 bg-cream-bg min-h-screen">

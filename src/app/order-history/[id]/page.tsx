@@ -5,6 +5,7 @@ import { ArrowLeft, MapPin, Truck, Calendar, CreditCard, Download } from 'lucide
 
 import { use, useEffect, useState } from 'react'
 import { getOrderById } from '@/app/actions/orders'
+import { OrderDetailSkeleton } from '@/components/account-skeletons'
 import { fetchShipmozoTracking } from '@/app/actions/shipmozo'
 
 interface OrderItem {
@@ -78,7 +79,7 @@ export default function OrderDetails({ params }: { params: Promise<{ id: string 
     });
   }, [unwrappedParams.id]);
 
-  if (loading) return <div className="pt-32 pb-24 min-h-screen flex items-center justify-center">Loading details...</div>;
+  if (loading) return <OrderDetailSkeleton />;
   
   if (!order) {
     return (

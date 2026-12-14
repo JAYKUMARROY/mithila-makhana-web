@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { Search, FilterX, AlertTriangle, Edit, X } from 'lucide-react'
 import { getProducts, updateProduct } from '@/app/actions/products'
+import { Skeleton, SkeletonRegion, TableSkeleton } from '@/components/ui/skeleton'
 
 interface SizeEntry {
   size: string
@@ -153,7 +154,24 @@ export default function InventoryControl() {
   return (
     <div className="relative z-10 max-w-[1280px] mx-auto w-full">
       {loading ? (
-        <div className="flex items-center justify-center min-h-[400px]">Loading inventory...</div>
+        <SkeletonRegion label="Loading inventory">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+            <div className="space-y-3 w-full max-w-2xl">
+              <Skeleton className="h-9 w-64 max-w-full" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-2/3" />
+            </div>
+            <Skeleton className="h-11 w-40 rounded-lg" />
+          </div>
+          <div className="bg-surface-container-lowest rounded-xl p-6 mb-8 border border-outline-variant/10">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+              <Skeleton className="md:col-span-6 h-12" />
+              <Skeleton className="md:col-span-5 h-12" />
+              <Skeleton className="md:col-span-1 h-12" />
+            </div>
+          </div>
+          <TableSkeleton rows={8} cols={4} />
+        </SkeletonRegion>
       ) : (
         <>
       {/* Header Section */}

@@ -80,15 +80,15 @@ export default function OrderHistory() {
               <div className="bg-surface-container-lowest border-b border-outline-variant/30 px-6 md:px-8 py-5 flex flex-col md:flex-row justify-between md:items-center gap-4">
                 <div className="flex flex-wrap gap-x-8 gap-y-4">
                   <div>
-                    <p className="text-on-surface-variant font-label-sm uppercase tracking-wider text-[11px] mb-1">Order Placed</p>
+                    <p className="text-on-surface-variant font-label-sm uppercase tracking-wider text-xs mb-1">Order Placed</p>
                     <p className="font-label-lg text-forest-deep">{new Date(order.created_at).toLocaleDateString()}</p>
                   </div>
                   <div>
-                    <p className="text-on-surface-variant font-label-sm uppercase tracking-wider text-[11px] mb-1">Total</p>
+                    <p className="text-on-surface-variant font-label-sm uppercase tracking-wider text-xs mb-1">Total</p>
                     <p className="font-label-lg text-forest-deep">₹{order.total_amount} {order.discount_amount > 0 && <span className="text-xs text-emerald-600 ml-1">(-₹{order.discount_amount} Wallet)</span>}</p>
                   </div>
                   <div>
-                    <p className="text-on-surface-variant font-label-sm uppercase tracking-wider text-[11px] mb-1">Order ID</p>
+                    <p className="text-on-surface-variant font-label-sm uppercase tracking-wider text-xs mb-1">Order ID</p>
                     <p className="font-label-lg text-forest-deep text-sm font-mono break-all max-w-[200px]">#{order.id.replace(/-/g, '').substring(0, 10).toUpperCase()}</p>
                   </div>
                 </div>

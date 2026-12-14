@@ -51,7 +51,7 @@ export default function RootLayout({
         <ToastProvider>
           <CartProvider>
             <Navbar />
-            <main id="main-content">{children}</main>
+            <main id="main-content" className="overflow-x-clip">{children}</main>
             <script
               type="application/ld+json"
               dangerouslySetInnerHTML={{ __html: JSON.stringify({

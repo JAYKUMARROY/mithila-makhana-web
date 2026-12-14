@@ -179,7 +179,7 @@ export default function ReferralDashboard() {
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left font-body-sm whitespace-nowrap">
-              <thead className="bg-surface-container-low/30 text-on-surface-variant text-[11px] uppercase tracking-wider font-bold">
+              <thead className="bg-surface-container-low/30 text-on-surface-variant text-xs uppercase tracking-wider font-bold">
                 <tr>
                   <th className="px-8 py-5">Friend</th>
                   <th className="px-8 py-5">Date</th>

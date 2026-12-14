@@ -113,7 +113,7 @@ export default function WalletPage() {
                           {new Date(tx.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} • {new Date(tx.created_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
                         </p>
                         {tx.type === 'CREDIT' && tx.remaining_amount > 0 && tx.expires_at && (
-                          <span className="text-[10px] uppercase font-bold tracking-wider text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full">
+                          <span className="text-xs uppercase font-bold tracking-wider text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full">
                             Expires {new Date(tx.expires_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
                           </span>
                         )}

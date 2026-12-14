@@ -47,8 +47,8 @@ export function CartDrawer({ isLoggedIn, allProducts }: { isLoggedIn: boolean, a
       aria-modal="true"
       aria-label="Shopping cart"
     >
-      <aside className={`w-full max-w-md bg-white h-full shadow-2xl transform transition-transform duration-500 ease-out flex flex-col ${isCartOpen ? "translate-x-0" : "translate-x-full"}`} onClick={(e) => e.stopPropagation()}>
-        <div className="px-8 py-6 flex justify-between items-center bg-cream-bg border-b border-surface-container shrink-0">
+      <aside className={`w-full max-w-md bg-white h-dvh shadow-2xl transform transition-transform duration-500 ease-out flex flex-col ${isCartOpen ? "translate-x-0" : "translate-x-full"}`} onClick={(e) => e.stopPropagation()}>
+        <div className="px-4 sm:px-8 py-4 sm:py-6 flex justify-between items-center bg-cream-bg border-b border-surface-container shrink-0">
           <div className="flex items-center gap-3">
             <ShoppingBag className="w-6 h-6 text-forest-deep" />
             <h2 className="font-headline-md text-forest-deep">Your Basket</h2>
@@ -58,7 +58,7 @@ export function CartDrawer({ isLoggedIn, allProducts }: { isLoggedIn: boolean, a
           </button>
         </div>
 
-        <div className={`flex-1 px-8 py-6 ${!showAddressForm && cartItems.length === 0 ? 'flex flex-col justify-center items-center' : 'custom-scrollbar overflow-y-auto'}`}>
+        <div className={`flex-1 px-4 sm:px-8 py-4 sm:py-6 ${!showAddressForm && cartItems.length === 0 ? 'flex flex-col justify-center items-center' : 'custom-scrollbar overflow-y-auto'}`}>
           {showAddressForm ? (
             <CheckoutFlow onBack={() => setShowAddressForm(false)} isLoggedIn={isLoggedIn} />
           ) : (
@@ -102,7 +102,7 @@ export function CartDrawer({ isLoggedIn, allProducts }: { isLoggedIn: boolean, a
                           </div>
                           <button className="text-on-surface-variant hover:text-vermillion-clay transition-colors flex items-center gap-1" onClick={() => removeFromCart(item.product.id, item.size)} aria-label={`Remove ${item.product.name}`}>
                             <Trash2 className="w-[16px] h-[16px]" />
-                            <span className="text-[12px] font-label-sm">Remove</span>
+                            <span className="text-xs font-label-sm">Remove</span>
                           </button>
                         </div>
                       </div>
@@ -133,7 +133,7 @@ export function CartDrawer({ isLoggedIn, allProducts }: { isLoggedIn: boolean, a
                           <p className="font-label-lg text-forest-deep line-clamp-1">
                             {allProducts.find(p => p.is_active !== false && !cartItems.find(c => c.product.id === p.id))?.name}
                           </p>
-                          <p className="text-[12px] text-on-surface-variant mt-0.5">
+                          <p className="text-xs text-on-surface-variant mt-0.5">
                             Add for only ₹{allProducts.find(p => p.is_active !== false && !cartItems.find(c => c.product.id === p.id))?.price}
                           </p>
                         </div>
@@ -150,7 +150,7 @@ export function CartDrawer({ isLoggedIn, allProducts }: { isLoggedIn: boolean, a
         </div>
 
         {!showAddressForm && (
-          <div className="px-8 py-8 bg-surface-container-lowest border-t border-surface-container space-y-4 shrink-0">
+          <div className="px-4 sm:px-8 py-5 sm:py-8 bg-surface-container-lowest border-t border-surface-container space-y-4 shrink-0">
             <div className="space-y-2">
               <div className="flex justify-between text-on-surface-variant">
                 <span className="font-body-md">Subtotal</span>
@@ -176,7 +176,7 @@ export function CartDrawer({ isLoggedIn, allProducts }: { isLoggedIn: boolean, a
             </div>
             <div className="flex items-center justify-center gap-2 pt-2 text-on-surface-variant">
               <ShieldCheck className="w-[16px] h-[16px]" />
-              <span className="text-[10px] uppercase tracking-widest font-label-sm">Secure Payment Guaranteed</span>
+              <span className="text-xs uppercase tracking-widest font-label-sm">Secure Payment Guaranteed</span>
             </div>
           </div>
         )}

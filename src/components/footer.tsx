@@ -36,7 +36,7 @@ export function Footer() {
       <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-gold-accent/5 blur-[120px] pointer-events-none"></div>
       <div className="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] rounded-full bg-primary-custom/10 blur-[120px] pointer-events-none"></div>
 
-      <div className="max-w-[1280px] mx-auto px-6 pt-24 pb-12 relative z-10">
+      <div className="max-w-[1280px] mx-auto px-6 pt-16 md:pt-24 pb-12 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12 lg:gap-16">
           
           {/* Brand Column */}
@@ -45,7 +45,7 @@ export function Footer() {
               <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-gold-accent to-yellow-500 flex items-center justify-center shadow-lg">
                 <Sparkles className="w-6 h-6 text-forest-deep" />
               </div>
-              <h2 className="font-display-lg text-3xl font-bold text-white tracking-tight">Mithila Makhana</h2>
+              <h2 className="font-display-lg text-2xl sm:text-3xl font-bold text-white tracking-tight">Mithila Makhana</h2>
             </div>
             
             <p className="font-body-md text-lg text-white/70 max-w-md leading-relaxed">
@@ -66,7 +66,7 @@ export function Footer() {
           </div>
           
           {/* Links Columns */}
-          <div className="md:col-span-12 lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
+          <div className="md:col-span-12 lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-10 sm:gap-8">
             <div className="space-y-6">
               <h4 className="font-label-lg font-bold text-gold-accent uppercase tracking-widest text-sm">Company</h4>
               <ul className="space-y-4">
@@ -103,7 +103,7 @@ export function Footer() {
         </div>
         
         {/* Bottom Bar */}
-        <div className="mt-20 pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-4">
+        <div className="mt-12 md:mt-20 pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-white/50 text-sm">© {new Date().getFullYear()} Mithila Makhana. Preserving Heritage, Promoting Health.</p>
           <div className="flex gap-6 text-sm">
             <Link href="/privacy" className="text-white/50 hover:text-white transition-colors cursor-pointer">Privacy Policy</Link>

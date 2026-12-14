@@ -47,7 +47,7 @@ export default async function Home() {
                 <span className="text-forest-deep text-xs font-bold tracking-widest uppercase">The Heritage Superfood</span>
               </div>
               
-              <h1 className="font-display-lg text-5xl md:text-7xl text-forest-deep leading-[1.1] tracking-tight mb-6">
+              <h1 className="font-display-lg text-4xl min-[400px]:text-5xl md:text-7xl text-forest-deep leading-[1.1] tracking-tight mb-6">
                 Premium Mithila Makhana. <br/>
                 <span className="text-primary-custom">Direct from Farms.</span>
               </h1>
@@ -88,8 +88,8 @@ export default async function Home() {
           </FadeInUp>
 
           {/* Hero Imagery (Framed to fix sharp edges) */}
-          <FadeInRight delay={0.4} className="lg:col-span-6 xl:col-span-5 relative hidden lg:block">
-            <div className="relative w-full h-[550px] animate-float">
+          <FadeInRight delay={0.4} className="lg:col-span-6 xl:col-span-5 relative hidden md:block w-full max-w-md mx-auto lg:max-w-none">
+            <div className="relative w-full h-[420px] lg:h-[550px] animate-float">
               {/* Decorative Glass Backing */}
               <div className="absolute inset-0 bg-white/40 backdrop-blur-md rounded-[2.5rem] border border-white shadow-2xl rotate-6 transition-transform duration-500"></div>
               <div className="absolute inset-0 bg-gradient-to-tr from-primary-container/40 to-transparent rounded-[2.5rem] -rotate-3 transition-transform duration-500"></div>
@@ -111,7 +111,7 @@ export default async function Home() {
                   <div className="bg-primary-container rounded-full p-2 text-primary-custom"><Verified className="w-5 h-5"/></div>
                   <div>
                     <p className="text-forest-deep font-bold text-sm">100% Authentic</p>
-                    <p className="text-on-surface-variant font-bold text-[10px] uppercase tracking-widest">GI Tagged Origin</p>
+                    <p className="text-on-surface-variant font-bold text-xs uppercase tracking-widest">GI Tagged Origin</p>
                   </div>
                 </div>
               </div>
@@ -121,14 +121,14 @@ export default async function Home() {
       </header>
 
       {/* 2. Bento Box Trust Badges (Light Theme) */}
-      <section className="py-24 relative overflow-hidden">
+      <section className="py-16 md:py-24 relative overflow-hidden">
         <div className="max-w-[1280px] mx-auto px-6 relative z-10">
-          <div className="text-center mb-16 max-w-2xl mx-auto">
-            <h2 className="font-display-lg text-4xl md:text-5xl text-forest-deep mb-4">Why Mithila Makhana?</h2>
+          <div className="text-center mb-10 md:mb-16 max-w-2xl mx-auto">
+            <h2 className="font-display-lg text-3xl sm:text-4xl md:text-5xl text-forest-deep mb-4">Why Mithila Makhana?</h2>
             <p className="text-on-surface-variant text-lg">We don&apos;t just sell snacks; we deliver centuries of tradition, packed with unparalleled nutrition.</p>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[250px]">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[minmax(250px,auto)]">
             {/* Large Card 1 */}
             <div className="md:col-span-2 bg-white rounded-3xl p-8 border border-outline-variant/30 shadow-sm hover:shadow-xl transition-all duration-500 group overflow-hidden relative flex flex-col justify-between">
               <div className="absolute top-0 right-0 w-64 h-64 bg-gold-accent/10 rounded-full blur-[80px] group-hover:scale-150 transition-transform duration-700"></div>
@@ -194,7 +194,7 @@ export default async function Home() {
         <div className="max-w-[1280px] mx-auto px-6">
           <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
             <div className="max-w-xl">
-              <h2 className="font-display-lg text-4xl md:text-5xl text-forest-deep mb-4">Trending Collections</h2>
+              <h2 className="font-display-lg text-3xl sm:text-4xl md:text-5xl text-forest-deep mb-4">Trending Collections</h2>
               <p className="font-body-md text-lg text-on-surface-variant">The perfect combination of health and flavor. Discover our most loved Makhana varieties.</p>
             </div>
             <Link className="group inline-flex items-center gap-2 text-primary-custom font-bold text-lg hover:text-forest-deep transition-colors" href="/shop">
@@ -262,11 +262,11 @@ export default async function Home() {
       {/* 4. Cinematic "Our Story" Section */}
       <section className="py-24 relative overflow-hidden">
         <div className="max-w-[1280px] mx-auto px-6 relative z-10">
-          <div className="bg-forest-deep rounded-[3rem] p-10 md:p-16 lg:p-20 shadow-2xl relative overflow-hidden">
+          <div className="bg-forest-deep rounded-[2rem] md:rounded-[3rem] p-6 sm:p-10 md:p-16 lg:p-20 shadow-2xl relative overflow-hidden">
             {/* Subtle background texture inside the card */}
             <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'#ffffff\' fill-opacity=\'1\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")' }}></div>
             
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center relative z-10">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-20 items-center relative z-10">
               
               {/* Content block */}
               <div className="space-y-8 order-2 lg:order-1">
@@ -275,7 +275,7 @@ export default async function Home() {
                   <span className="text-white/90 text-xs font-bold tracking-widest uppercase">Rooted in Tradition</span>
                 </div>
                 
-                <h2 className="font-display-lg text-4xl md:text-5xl lg:text-6xl text-white leading-[1.1]">
+                <h2 className="font-display-lg text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-white leading-[1.1]">
                   The Legacy of <br/>
                   <span className="text-gold-accent italic font-serif">Mithila&apos;s White Gold</span>
                 </h2>

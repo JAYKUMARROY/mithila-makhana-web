@@ -58,7 +58,7 @@ export function ShopClient({ products }: { products: ShopProduct[] }) {
         <span className="text-forest-deep font-bold">Shop All</span>
       </nav>
 
-      <div className="flex flex-col lg:flex-row gap-12">
+      <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
         {/* Sleek Filter Sidebar */}
         <aside className="w-full lg:w-[280px] shrink-0 space-y-8">
           

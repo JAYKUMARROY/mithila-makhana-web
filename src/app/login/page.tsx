@@ -81,12 +81,12 @@ function LoginContent() {
   }
 
   return (
-    <div className="flex items-center justify-center py-16 px-4 relative overflow-hidden" style={{ minHeight: 'calc(100vh - 80px - 200px)' }}>
+    <div className="flex items-center justify-center pt-24 pb-10 md:py-16 px-3 sm:px-4 relative overflow-hidden" style={{ minHeight: 'calc(100vh - 80px - 200px)' }}>
       {/* Background Pattern */}
       <div className="absolute inset-0 pointer-events-none opacity-10" style={{ backgroundImage: 'radial-gradient(#D4AF37 0.5px, transparent 0.5px)', backgroundSize: '16px 16px' }}></div>
       
       {/* Auth Card Container */}
-      <div className="max-w-5xl w-full bg-white rounded-xl shadow-2xl overflow-hidden flex flex-col md:flex-row min-h-[700px] z-10 relative">
+      <div className="max-w-5xl w-full bg-white rounded-xl shadow-2xl overflow-hidden flex flex-col md:flex-row md:min-h-[700px] z-10 relative">
         {/* Left Side: Visual/Heritage */}
         <div className="hidden md:block w-1/2 relative bg-forest-deep overflow-hidden">
           <div className="absolute inset-0 opacity-40 mix-blend-overlay">
@@ -106,10 +106,10 @@ function LoginContent() {
         </div>
 
         {/* Right Side: Forms */}
-        <div className="w-full md:w-1/2 p-8 md:p-12 lg:p-16 flex flex-col justify-center bg-white relative overflow-hidden">
+        <div className="w-full md:w-1/2 min-h-[min(720px,calc(100dvh-8rem))] md:min-h-0 p-6 sm:p-8 md:p-12 lg:p-16 flex flex-col justify-center bg-white relative overflow-hidden">
           
           {/* Login Form */}
-          <div className={`transition-all duration-500 absolute inset-0 p-8 md:p-12 lg:p-16 flex flex-col justify-center bg-white overflow-y-auto custom-scrollbar ${isLogin ? 'opacity-100 translate-x-0 z-10' : 'opacity-0 -translate-x-12 z-0 pointer-events-none'}`}>
+          <div className={`transition-all duration-500 absolute inset-0 p-6 sm:p-8 md:p-12 lg:p-16 flex flex-col justify-center bg-white overflow-y-auto custom-scrollbar ${isLogin ? 'opacity-100 translate-x-0 z-10' : 'opacity-0 -translate-x-12 z-0 pointer-events-none'}`}>
             <div className="mb-8">
               <h1 className="font-headline-lg text-headline-lg text-forest-deep mb-2">Welcome Back</h1>
               <p className="font-body-md text-on-surface-variant">Sign in to access your curated collection of heritage snacks.</p>
@@ -178,7 +178,7 @@ function LoginContent() {
           </div>
 
           {/* Signup Section */}
-          <div className={`transition-all duration-500 absolute inset-0 p-8 md:p-12 lg:p-16 flex flex-col justify-center bg-white overflow-y-auto custom-scrollbar ${!isLogin ? 'opacity-100 translate-x-0 z-10' : 'opacity-0 translate-x-12 z-0 pointer-events-none'}`}>
+          <div className={`transition-all duration-500 absolute inset-0 p-6 sm:p-8 md:p-12 lg:p-16 flex flex-col justify-center bg-white overflow-y-auto custom-scrollbar ${!isLogin ? 'opacity-100 translate-x-0 z-10' : 'opacity-0 translate-x-12 z-0 pointer-events-none'}`}>
             <div className="mb-8">
               <h1 className="font-headline-lg text-headline-lg text-forest-deep mb-2">Create Account</h1>
               <p className="font-body-md text-on-surface-variant">Join our community of makhana connoisseurs today.</p>

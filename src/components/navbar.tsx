@@ -95,9 +95,9 @@ export function Navbar() {
   return (
     <>
       <nav className="fixed top-0 left-0 w-full z-50 bg-cream-bg shadow-sm print:hidden">
-        <div className="max-w-[1280px] mx-auto px-6 py-4 flex justify-between items-center">
-          <div className="flex items-center gap-8">
-            <Link href="/" className="font-headline-md text-headline-md font-bold text-forest-deep">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-3 sm:py-4 flex justify-between items-center gap-2">
+          <div className="flex items-center gap-8 min-w-0">
+            <Link href="/" className="font-headline-md text-base min-[360px]:text-lg min-[400px]:text-xl sm:text-headline-md font-bold text-forest-deep truncate">
               Mithila Makhana
             </Link>
             <div className="hidden md:flex gap-6">
@@ -106,28 +106,28 @@ export function Navbar() {
               <Link href="/blog" className={`font-label-lg text-label-lg transition-colors duration-200 ${pathname?.startsWith('/blog') ? 'text-primary-custom border-b-2 border-primary-custom pb-1' : 'text-forest-deep hover:text-primary-custom'}`}>Blog</Link>
             </div>
           </div>
-          <div className="flex items-center gap-5">
-            <button onClick={toggleSearch} className="text-forest-deep hover:text-primary-custom transition-colors duration-200" aria-label="Search products">
+          <div className="flex items-center gap-0 min-[360px]:gap-1 sm:gap-3 md:gap-4 shrink-0">
+            <button onClick={toggleSearch} className="text-forest-deep hover:text-primary-custom transition-colors duration-200 p-1.5 min-[360px]:p-2 flex items-center justify-center" aria-label="Search products">
               <Search className="w-6 h-6" />
             </button>
             {isLoggedIn && (
-              <Link href="/wallet" className="text-forest-deep hover:text-primary-custom transition-colors duration-200 flex items-center gap-1 font-bold bg-primary-container/20 px-3 py-1.5 rounded-full" aria-label="Wallet">
+              <Link href="/wallet" className="text-forest-deep hover:text-primary-custom transition-colors duration-200 flex items-center gap-1 font-bold bg-primary-container/20 px-2 sm:px-3 py-1.5 rounded-full" aria-label="Wallet">
                 <Wallet className="w-5 h-5" />
                 <span className="text-sm">₹{walletBalance}</span>
               </Link>
             )}
-            <button onClick={toggleCart} className="text-forest-deep hover:text-primary-custom transition-colors duration-200 relative" aria-label="Open shopping cart" aria-expanded={isCartOpen}>
+            <button onClick={toggleCart} className="text-forest-deep hover:text-primary-custom transition-colors duration-200 relative p-1.5 min-[360px]:p-2 flex items-center justify-center" aria-label="Open shopping cart" aria-expanded={isCartOpen}>
               <ShoppingCart className="w-6 h-6" />
               {isMounted && cartItemCount > 0 && (
-                <span className="absolute -top-2 -right-2 bg-error-custom text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-full font-bold">{cartItemCount}</span>
+                <span className="absolute top-0 right-0 bg-error-custom text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-full font-bold">{cartItemCount}</span>
               )}
             </button>
             <div className="relative" ref={dropdownRef}>
-              <button onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)} className="text-forest-deep hover:text-primary-custom transition-colors duration-200" aria-label="User menu" aria-expanded={isProfileDropdownOpen}>
+              <button onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)} className="text-forest-deep hover:text-primary-custom transition-colors duration-200 p-1.5 min-[360px]:p-2 flex items-center justify-center" aria-label="User menu" aria-expanded={isProfileDropdownOpen}>
                 <User className="w-6 h-6" />
               </button>
               {isProfileDropdownOpen && (
-                <div className="absolute right-0 mt-3 w-48 bg-white rounded-xl shadow-xl border border-outline-variant/10 py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-200" role="menu">
+                <div className="absolute right-0 mt-3 w-48 max-w-[calc(100vw-2rem)] bg-white rounded-xl shadow-xl border border-outline-variant/10 py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-200" role="menu">
                   {isLoggedIn ? (
                     <>
                       <Link href="/profile" onClick={() => setIsProfileDropdownOpen(false)} className="block px-4 py-2 font-label-lg text-forest-deep hover:bg-cream-bg transition-colors" role="menuitem">Profile</Link>
@@ -144,14 +144,14 @@ export function Navbar() {
               )}
             </div>
             {/* Mobile hamburger */}
-            <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="md:hidden text-forest-deep" aria-label="Toggle navigation menu" aria-expanded={isMobileMenuOpen}>
+            <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="md:hidden text-forest-deep p-1.5 min-[360px]:p-2 flex items-center justify-center" aria-label="Toggle navigation menu" aria-expanded={isMobileMenuOpen}>
               <Menu className="w-6 h-6" />
             </button>
           </div>
         </div>
         {/* Mobile Menu */}
         {isMobileMenuOpen && (
-          <div className="md:hidden border-t border-outline-variant/20 bg-cream-bg px-6 py-4 space-y-3 animate-in slide-in-from-top-2 duration-200">
+          <div className="md:hidden border-t border-outline-variant/20 bg-cream-bg px-4 sm:px-6 py-4 space-y-1 max-h-[calc(100dvh-4rem)] overflow-y-auto animate-in slide-in-from-top-2 duration-200">
             <Link href="/shop" className="block font-label-lg text-label-lg text-forest-deep hover:text-primary-custom py-2">Shop</Link>
             <Link href="/about" className="block font-label-lg text-label-lg text-forest-deep hover:text-primary-custom py-2">Our Story</Link>
             <Link href="/blog" className="block font-label-lg text-label-lg text-forest-deep hover:text-primary-custom py-2">Blog</Link>

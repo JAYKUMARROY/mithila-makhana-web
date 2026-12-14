@@ -21,11 +21,11 @@ export default function About() {
         </div>
         
         <div className="relative z-10 text-center px-6 max-w-5xl mx-auto">
-          <div className="bg-white/10 backdrop-blur-md border border-white/20 p-8 md:p-16 rounded-[3rem] shadow-2xl inline-block max-w-4xl transform hover:scale-[1.02] transition-transform duration-700">
+          <div className="bg-white/10 backdrop-blur-md border border-white/20 p-6 sm:p-8 md:p-16 rounded-[2rem] md:rounded-[3rem] shadow-2xl inline-block max-w-4xl transform hover:scale-[1.02] transition-transform duration-700">
             <span className="inline-flex items-center gap-2 px-4 py-2 mb-6 rounded-full bg-gold-accent text-forest-deep font-bold text-xs uppercase tracking-widest shadow-lg">
               <Star className="w-3 h-3 fill-forest-deep" /> Est. 1000 Years Ago
             </span>
-            <h1 className="font-display-lg text-5xl md:text-7xl text-white mb-6 leading-tight">
+            <h1 className="font-display-lg text-4xl min-[400px]:text-5xl md:text-7xl text-white mb-6 leading-tight">
               The Legacy of <br/> <span className="text-gold-accent italic font-serif">Mithila</span>
             </h1>
             <p className="font-body-md text-lg md:text-xl text-white/80 max-w-2xl mx-auto leading-relaxed">
@@ -39,15 +39,15 @@ export default function About() {
       </header>
 
       {/* 2. The 1000-Year History (Bento Box) */}
-      <section className="py-24 relative overflow-hidden">
+      <section className="py-16 md:py-24 relative overflow-hidden">
         <div className="max-w-[1280px] mx-auto px-6 relative z-10">
           
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 auto-rows-[280px]">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 auto-rows-[minmax(280px,auto)]">
             {/* Large Content Block */}
-            <div className="md:col-span-8 bg-white p-10 md:p-14 rounded-3xl shadow-sm border border-outline-variant/30 flex flex-col justify-center relative overflow-hidden group hover:shadow-xl transition-shadow duration-500">
+            <div className="md:col-span-8 bg-white p-6 sm:p-10 md:p-14 rounded-3xl shadow-sm border border-outline-variant/30 flex flex-col justify-center relative overflow-hidden group hover:shadow-xl transition-shadow duration-500">
               <div className="absolute top-0 right-0 w-64 h-64 bg-primary-container/20 rounded-full blur-[80px] group-hover:scale-150 transition-transform duration-700"></div>
               
-              <h2 className="font-display-sm text-4xl text-forest-deep mb-6 relative z-10">A Millennium of <span className="text-primary-custom italic">Vitality</span></h2>
+              <h2 className="font-display-sm text-3xl sm:text-4xl text-forest-deep mb-6 relative z-10">A Millennium of <span className="text-primary-custom italic">Vitality</span></h2>
               <p className="font-body-md text-lg text-on-surface-variant mb-8 leading-relaxed max-w-2xl relative z-10">
                 For over ten centuries, the region of Mithila has been the heartland of Euryale ferox, popularly known as Makhana. Ancient scriptures from the Mauryan era reference these fox nuts as a staple for vitality and mental clarity.
               </p>
@@ -95,7 +95,7 @@ export default function About() {
             
             <div className="md:col-span-4 bg-forest-deep p-8 rounded-3xl shadow-xl flex flex-col justify-between relative overflow-hidden group hover:-translate-y-2 transition-transform duration-500">
               <div className="absolute top-0 left-0 w-32 h-32 bg-primary-custom/20 rounded-full blur-[30px] group-hover:scale-150 transition-transform"></div>
-              <h3 className="font-display-lg text-6xl text-gold-accent mb-2 tracking-tighter">1,000+</h3>
+              <h3 className="font-display-lg text-5xl sm:text-6xl text-gold-accent mb-2 tracking-tighter">1,000+</h3>
               <div>
                 <h4 className="text-white font-bold text-xl mb-1">Years of Cultivation</h4>
                 <p className="text-sm text-white/70 leading-relaxed">Continuous cultivation by the Mallah community, passed down through generations.</p>
@@ -106,7 +106,7 @@ export default function About() {
       </section>
 
       {/* 3. The "White Gold" Harvesting Timeline (Dark Mode) */}
-      <section className="bg-[#1A2E20] py-32 px-6 relative overflow-hidden text-white">
+      <section className="bg-[#1A2E20] py-20 md:py-32 px-6 relative overflow-hidden text-white">
         {/* Subtle background grid */}
         <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'linear-gradient(#ffffff 1px, transparent 1px), linear-gradient(90deg, #ffffff 1px, transparent 1px)', backgroundSize: '40px 40px' }}></div>
         
@@ -115,7 +115,7 @@ export default function About() {
             <span className="inline-flex items-center gap-2 px-4 py-1.5 mb-6 rounded-full bg-white/5 border border-white/10 text-gold-accent font-bold text-xs uppercase tracking-widest shadow-sm">
               <CheckCircle2 className="w-3 h-3" /> The Artisan Process
             </span>
-            <h2 className="font-display-lg text-5xl md:text-6xl mb-6">Harvesting <span className="text-primary-custom italic font-serif">&quot;White Gold&quot;</span></h2>
+            <h2 className="font-display-lg text-4xl sm:text-5xl md:text-6xl mb-6">Harvesting <span className="text-primary-custom italic font-serif">&quot;White Gold&quot;</span></h2>
             <p className="text-lg text-white/70 leading-relaxed">The journey from the wetland floor to your table is an art form requiring immense patience, physical strength, and ancestral knowledge.</p>
           </div>
           
@@ -124,7 +124,7 @@ export default function About() {
             <div className="absolute left-[50%] top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-gold-accent/30 to-transparent hidden lg:block"></div>
 
             {/* Step 1 */}
-            <div className="flex flex-col lg:flex-row items-center gap-16 relative">
+            <div className="flex flex-col lg:flex-row items-center gap-8 lg:gap-16 relative">
               <div className="w-full lg:w-1/2 flex justify-end">
                 <div className="relative w-full max-w-lg rounded-[2.5rem] overflow-hidden shadow-2xl border-4 border-white/5 group">
                   <div className="absolute inset-0 bg-gold-accent/20 mix-blend-overlay z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
@@ -139,7 +139,7 @@ export default function About() {
               
               <div className="w-full lg:w-1/2 lg:pl-16">
                 <div className="inline-block px-4 py-1.5 rounded-lg bg-white/5 border border-white/10 text-gold-accent font-display-sm text-2xl font-bold mb-6">01</div>
-                <h3 className="font-display-sm text-4xl mb-4">Wetland Foraging</h3>
+                <h3 className="font-display-sm text-3xl md:text-4xl mb-4">Wetland Foraging</h3>
                 <p className="font-body-md text-lg text-white/70 leading-relaxed max-w-md">
                   Harvesting begins before dawn. Skilled farmers dive into knee-deep ponds, holding their breath to manually collect the heavy, thorny seeds from the muddy floor. This back-breaking process protects the delicate wetland ecosystem from mechanical harm.
                 </p>
@@ -147,7 +147,7 @@ export default function About() {
             </div>
             
             {/* Step 2 */}
-            <div className="flex flex-col lg:flex-row-reverse items-center gap-16 relative">
+            <div className="flex flex-col lg:flex-row-reverse items-center gap-8 lg:gap-16 relative">
               <div className="w-full lg:w-1/2 flex justify-start">
                 <div className="relative w-full max-w-lg rounded-[2.5rem] overflow-hidden shadow-2xl border-4 border-white/5 group">
                   <div className="absolute inset-0 bg-vermillion-clay/20 mix-blend-overlay z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
@@ -162,7 +162,7 @@ export default function About() {
               
               <div className="w-full lg:w-1/2 lg:pr-16 text-left lg:text-right flex flex-col items-start lg:items-end">
                 <div className="inline-block px-4 py-1.5 rounded-lg bg-white/5 border border-white/10 text-gold-accent font-display-sm text-2xl font-bold mb-6">02</div>
-                <h3 className="font-display-sm text-4xl mb-4">The Roasting Ritual</h3>
+                <h3 className="font-display-sm text-3xl md:text-4xl mb-4">The Roasting Ritual</h3>
                 <p className="font-body-md text-lg text-white/70 leading-relaxed max-w-md text-left lg:text-right">
                   The black seeds are sun-dried and tempered over an open flame in earthen or cast-iron pots. The crucial &quot;popping&quot; — smashing the hot shell with a wooden mallet to reveal the puffed white nut — requires split-second timing. It is a rhythmic, dangerous dance of heat and precision.
                 </p>
@@ -170,7 +170,7 @@ export default function About() {
             </div>
             
             {/* Step 3 */}
-            <div className="flex flex-col lg:flex-row items-center gap-16 relative">
+            <div className="flex flex-col lg:flex-row items-center gap-8 lg:gap-16 relative">
               <div className="w-full lg:w-1/2 flex justify-end">
                 <div className="relative w-full max-w-lg rounded-[2.5rem] overflow-hidden shadow-2xl border-4 border-white/5 group">
                   <div className="absolute inset-0 bg-primary-custom/20 mix-blend-overlay z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
@@ -185,7 +185,7 @@ export default function About() {
               
               <div className="w-full lg:w-1/2 lg:pl-16">
                 <div className="inline-block px-4 py-1.5 rounded-lg bg-white/5 border border-white/10 text-gold-accent font-display-sm text-2xl font-bold mb-6">03</div>
-                <h3 className="font-display-sm text-4xl mb-4">Pure Selection</h3>
+                <h3 className="font-display-sm text-3xl md:text-4xl mb-4">Pure Selection</h3>
                 <p className="font-body-md text-lg text-white/70 leading-relaxed max-w-md">
                   Only the largest, whitest, and fluffiest nuts pass our quality checks. Every single Mithila Makhana is hand-sorted by skilled women artisans to ensure uniform size, perfect crunch, and zero shell residue.
                 </p>
@@ -196,8 +196,8 @@ export default function About() {
       </section>
 
       {/* 4. Community & Impact (Masonry) */}
-      <section className="py-32 px-6 max-w-[1280px] mx-auto bg-cream-bg">
-        <div className="flex flex-col lg:flex-row gap-20 items-center">
+      <section className="py-20 md:py-32 px-6 max-w-[1280px] mx-auto bg-cream-bg">
+        <div className="flex flex-col lg:flex-row gap-10 lg:gap-20 items-center">
           
           <div className="lg:w-1/2">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-outline-variant/30 shadow-sm mb-6">
@@ -205,7 +205,7 @@ export default function About() {
               <span className="text-forest-deep text-xs font-bold tracking-widest uppercase">Social Impact</span>
             </div>
             
-            <h2 className="font-display-lg text-4xl md:text-5xl text-forest-deep mb-8 leading-tight">Empowering the Heart of <span className="text-primary-custom italic font-serif">Mithila</span></h2>
+            <h2 className="font-display-lg text-3xl sm:text-4xl md:text-5xl text-forest-deep mb-8 leading-tight">Empowering the Heart of <span className="text-primary-custom italic font-serif">Mithila</span></h2>
             
             <p className="font-body-md text-xl text-on-surface-variant mb-10 leading-relaxed">
               Makhana is more than a crop; it is the lifeblood of over 50,000 farming families. By choosing us, you are directly supporting fair-trade practices that empower the Mallah community and invest in ecological preservation.
@@ -229,18 +229,18 @@ export default function About() {
           </div>
           
           {/* Magazine-style Masonry */}
-          <div className="lg:w-1/2 grid grid-cols-2 gap-4 h-[600px]">
-            <div className="space-y-4 h-full flex flex-col">
+          <div className="w-full lg:w-1/2 grid grid-cols-2 gap-3 sm:gap-4 h-[460px] sm:h-[600px]">
+            <div className="space-y-3 sm:space-y-4 h-full flex flex-col">
               <div className="rounded-3xl overflow-hidden h-[55%] relative shadow-lg group">
                 <Image fill sizes="(max-width: 1024px) 50vw, 25vw" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="Woman farmer" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBibSVKWb8ZMSGQbI__2CIWDMmzJb700i-8AuImh9t_gTXvs4lGg1eAZ5uhuXX6onjRQrDRDunv4S8qM1naTIPPMDRe3JO8N_8xsRbjnyu7T2yReQy7GWy3vo19yiOaDzd8u9l5x0LXQCkAPQHJXlw7G-GQHfRiWQ79KPTcCPx8rK9PruHn5rgjI1uAexMjvBeK1_U1NlJh3IcYzlD7DS-_Y2mQSPmJZ3swt_T_NAE1gVBlyuSNFxvjA68_Yg79htHMUruFRC2d-grW" />
               </div>
-              <div className="rounded-3xl overflow-hidden h-[45%] bg-forest-deep flex items-center justify-center p-6 text-center shadow-lg relative group">
+              <div className="rounded-3xl overflow-hidden h-[45%] bg-forest-deep flex items-center justify-center p-3 sm:p-6 text-center shadow-lg relative group">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-primary-custom/20 rounded-full blur-[30px] group-hover:scale-150 transition-transform duration-700"></div>
-                <p className="text-white font-headline-md text-xl italic relative z-10 leading-relaxed">&quot;Makhana is our heritage, our dignity, and our future.&quot;</p>
+                <p className="text-white font-headline-md text-sm sm:text-xl italic relative z-10 leading-relaxed">&quot;Makhana is our heritage, our dignity, and our future.&quot;</p>
               </div>
             </div>
             
-            <div className="space-y-4 pt-12 h-full flex flex-col">
+            <div className="space-y-3 sm:space-y-4 pt-8 sm:pt-12 h-full flex flex-col">
               <div className="rounded-3xl overflow-hidden h-[45%] relative shadow-lg group">
                 <Image fill sizes="(max-width: 1024px) 50vw, 25vw" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="Local children" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCkPGTJagykCY9k87keM1EkC-eVDWQ1j6g_gi1b25chwo01zctMhLxdaXYTDSZoJXa5GJnqlyh3pgPGOW439v_nyHI04he89LLckw7MAFhEpi_tS7-3s4prfhycDBMgyao3VtKQjxfPwkzL1S_A_Bj-1y_xkQVgZpAzjN-p1whH37zWLP87ALhMAeKu3baPbl4SHYpvINIHudly_c7MJWInSY1F7q8oLg6VFNq0grR0McQDVcmaJeUfPEXOgPZkgXZ9R3AbIZFmFVGH" />
               </div>
@@ -260,12 +260,12 @@ export default function About() {
       <ContactUs />
 
       {/* 7. Beautiful CTA Section */}
-      <section className="py-24 px-6 relative overflow-hidden bg-white">
+      <section className="py-16 md:py-24 px-6 relative overflow-hidden bg-white">
         <div className="absolute inset-0 bg-primary-container/10"></div>
-        <div className="max-w-4xl mx-auto p-12 md:p-16 rounded-[3rem] text-center border border-outline-variant/30 bg-white/60 backdrop-blur-xl shadow-xl relative z-10 overflow-hidden group">
+        <div className="max-w-4xl mx-auto p-6 sm:p-12 md:p-16 rounded-[2rem] md:rounded-[3rem] text-center border border-outline-variant/30 bg-white/60 backdrop-blur-xl shadow-xl relative z-10 overflow-hidden group">
           <div className="absolute top-0 right-0 w-64 h-64 bg-gold-accent/20 rounded-full blur-[80px] -z-10 group-hover:scale-150 transition-transform duration-1000"></div>
           
-          <h2 className="font-display-lg text-4xl md:text-5xl text-forest-deep mb-6">Taste the <span className="italic text-primary-custom font-serif">Tradition</span></h2>
+          <h2 className="font-display-lg text-3xl sm:text-4xl md:text-5xl text-forest-deep mb-6">Taste the <span className="italic text-primary-custom font-serif">Tradition</span></h2>
           <p className="font-body-md text-xl text-on-surface-variant mb-10 max-w-xl mx-auto">Experience the crunch and nutritional power of authentic, GI-tagged Mithila Makhana.</p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center">

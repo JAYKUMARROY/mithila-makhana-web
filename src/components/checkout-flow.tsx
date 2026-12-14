@@ -202,7 +202,7 @@ export function CheckoutFlow({
                 <div className="flex justify-between items-start mb-2">
                   <h4 className="font-headline-sm text-forest-deep flex items-center gap-2 font-bold">
                     {addr.name}
-                    {addr.isDefault && <span className="bg-primary-container text-on-primary-container px-2 py-0.5 text-[10px] font-bold rounded uppercase">Default</span>}
+                    {addr.isDefault && <span className="bg-primary-container text-on-primary-container px-2 py-0.5 text-xs font-bold rounded uppercase">Default</span>}
                   </h4>
                   <div className={`w-5 h-5 rounded-full border flex items-center justify-center ${selectedAddressId === addr.id ? 'border-primary-custom bg-primary-custom' : 'border-outline-variant'}`}>
                     {selectedAddressId === addr.id && <div className="w-2 h-2 rounded-full bg-white" />}
@@ -283,7 +283,7 @@ export function CheckoutFlow({
                     <span>₹0</span>
                     <div className="text-right flex flex-col items-end">
                       <span>Max: ₹{maxUsableWallet}</span>
-                      <span className="text-[10px] normal-case opacity-80">(up to 70% of order value)</span>
+                      <span className="text-xs normal-case opacity-80">(up to 70% of order value)</span>
                     </div>
                   </div>
                 </div>
@@ -320,7 +320,7 @@ export function CheckoutFlow({
         </button>
         <div className="flex items-center justify-center gap-2 pt-2 text-on-surface-variant pb-2">
           <ShieldCheck className="w-[16px] h-[16px]" />
-          <span className="text-[10px] uppercase tracking-widest font-label-sm">Secure Payment Guaranteed</span>
+          <span className="text-xs uppercase tracking-widest font-label-sm">Secure Payment Guaranteed</span>
         </div>
       </div>
 

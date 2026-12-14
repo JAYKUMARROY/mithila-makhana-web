@@ -31,7 +31,7 @@ export function SearchOverlay({ isOpen, onClose, allProducts }: { isOpen: boolea
 
   return (
     <div
-      className={`fixed inset-0 z-[60] backdrop-blur-sm bg-charcoal-text/40 transition-all duration-300 flex flex-col items-center pt-24 px-4 ${isOpen ? "opacity-100 visible" : "opacity-0 invisible pointer-events-none"}`}
+      className={`fixed inset-0 z-[60] backdrop-blur-sm bg-charcoal-text/40 transition-all duration-300 flex flex-col items-center pt-20 sm:pt-24 px-4 ${isOpen ? "opacity-100 visible" : "opacity-0 invisible pointer-events-none"}`}
       onClick={handleClose}
       role="dialog"
       aria-modal="true"
@@ -45,7 +45,7 @@ export function SearchOverlay({ isOpen, onClose, allProducts }: { isOpen: boolea
             <X className="w-5 h-5" />
           </button>
         </div>
-        <div className="max-h-[60vh] overflow-y-auto">
+        <div className="max-h-[60dvh] overflow-y-auto">
           {searchQuery.trim() === '' ? (
             <div className="p-8 text-center text-on-surface-variant">
               <p className="font-body-md mb-2">Popular Searches</p>

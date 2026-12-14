@@ -101,7 +101,7 @@ export default function ProductDetail() {
   if (loading) return (
     <div className="pt-32 pb-24 min-h-[500px] flex items-start justify-center max-w-[1280px] mx-auto px-6">
       <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-12 animate-pulse">
-        <div className="lg:col-span-7 h-[400px] md:h-[600px] bg-surface-container-low rounded-[32px]"></div>
+        <div className="lg:col-span-7 h-[320px] min-[480px]:h-[400px] md:h-[480px] lg:h-[600px] bg-surface-container-low rounded-[32px]"></div>
         <div className="lg:col-span-5 space-y-6 pt-4">
           <div className="h-10 bg-surface-container-low rounded-lg w-3/4"></div>
           <div className="h-12 bg-surface-container-low rounded-lg w-1/3"></div>
@@ -142,7 +142,7 @@ export default function ProductDetail() {
 
   return (
     <>
-      <main className="pt-24 pb-16 px-6 max-w-[1280px] mx-auto">
+      <main className="pt-20 sm:pt-24 pb-16 px-4 sm:px-6 max-w-[1280px] mx-auto">
         <nav className="mb-8 flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm" aria-label="Breadcrumb">
           <Link className="hover:text-primary-custom transition-colors" href="/">Home</Link>
           <ChevronRight className="w-4 h-4" />
@@ -151,12 +151,12 @@ export default function ProductDetail() {
           <span className="text-forest-deep font-semibold">{product.name}</span>
         </nav>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
           <FadeInRight delay={0.1} className="lg:col-span-7 flex flex-col md:flex-row-reverse gap-4 items-start">
-            <div className="relative w-full h-[400px] md:h-[600px] flex-1 bg-surface-container-lowest rounded-[32px] overflow-hidden group shadow-sm border border-outline-variant/10 shrink-0">
+            <div className="relative w-full h-[320px] min-[480px]:h-[400px] md:h-[480px] lg:h-[600px] flex-1 bg-surface-container-lowest rounded-[32px] overflow-hidden group shadow-sm border border-outline-variant/10 shrink-0">
               <div className="absolute top-4 left-4 z-10 flex flex-col gap-2">
-                <span className="bg-gold-accent text-on-primary-fixed px-3 py-1 rounded-full text-[12px] font-bold flex items-center gap-1 shadow-sm"><Verified className="w-4 h-4" /> GI TAGGED</span>
-                <span className="bg-forest-deep text-white px-3 py-1 rounded-full text-[12px] font-bold flex items-center gap-1 shadow-sm"><Leaf className="w-4 h-4" /> ORGANIC</span>
+                <span className="bg-gold-accent text-on-primary-fixed px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 shadow-sm"><Verified className="w-4 h-4" /> GI TAGGED</span>
+                <span className="bg-forest-deep text-white px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 shadow-sm"><Leaf className="w-4 h-4" /> ORGANIC</span>
               </div>
               {imgLoading && <div className="absolute inset-0 bg-surface-container-low animate-pulse z-20"></div>}
               <Image 
@@ -172,7 +172,7 @@ export default function ProductDetail() {
             {images.length > 1 && (
               <div className="flex md:flex-col gap-3">
                 {images.map((img: string, i: number) => (
-                  <button key={i} className={`w-20 h-20 md:w-24 md:h-24 rounded-lg overflow-hidden bg-white border-2 transition-all hover:scale-105 relative ${activeImg === img ? 'border-primary-custom shadow-md' : 'border-transparent'}`} onClick={() => setActiveImg(img)}>
+                  <button key={i} className={`w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-lg overflow-hidden bg-white border-2 transition-all hover:scale-105 relative ${activeImg === img ? 'border-primary-custom shadow-md' : 'border-transparent'}`} onClick={() => setActiveImg(img)}>
                     <Image fill className="object-cover" alt={`${product.name} view ${i + 1}`} src={img} sizes="96px" />
                   </button>
                 ))}
@@ -294,9 +294,9 @@ export default function ProductDetail() {
                     placeholder="Enter 6-digit Pincode" 
                     value={pincode} 
                     onChange={e => setPincode(e.target.value.replace(/\D/g, ''))}
-                    className="flex-1 bg-surface-container-low border border-outline-variant/30 px-4 py-2.5 rounded-lg outline-none focus:border-primary-custom"
+                    className="flex-1 min-w-0 bg-surface-container-low border border-outline-variant/30 px-3 sm:px-4 py-2.5 rounded-lg outline-none focus:border-primary-custom"
                   />
-                  <button disabled={pincode.length !== 6 || pinLoading} className="bg-forest-deep text-white px-6 py-2.5 rounded-lg font-bold disabled:opacity-50 transition-all hover:bg-forest-deep/90 active:scale-95">
+                  <button disabled={pincode.length !== 6 || pinLoading} className="shrink-0 bg-forest-deep text-white px-4 sm:px-6 py-2.5 rounded-lg font-bold disabled:opacity-50 transition-all hover:bg-forest-deep/90 active:scale-95">
                     {pinLoading ? 'Checking...' : 'Check'}
                   </button>
                 </form>
@@ -309,14 +309,14 @@ export default function ProductDetail() {
               </div>
             </StaggerItem>
             <StaggerItem className="grid grid-cols-3 gap-4 border-t border-b border-surface-container py-6 mb-8">
-              <div className="flex flex-col items-center text-center gap-2"><Truck className="text-primary-custom w-8 h-8" /><span className="text-[11px] font-bold text-on-surface-variant uppercase">Fast Shipping</span></div>
-              <div className="flex flex-col items-center text-center gap-2"><Activity className="text-primary-custom w-8 h-8" /><span className="text-[11px] font-bold text-on-surface-variant uppercase">Zero Cholesterol</span></div>
-              <div className="flex flex-col items-center text-center gap-2"><BadgeCheck className="text-primary-custom w-8 h-8" /><span className="text-[11px] font-bold text-on-surface-variant uppercase">FSSAI Certified</span></div>
+              <div className="flex flex-col items-center text-center gap-2"><Truck className="text-primary-custom w-8 h-8" /><span className="text-xs font-bold text-on-surface-variant uppercase">Fast Shipping</span></div>
+              <div className="flex flex-col items-center text-center gap-2"><Activity className="text-primary-custom w-8 h-8" /><span className="text-xs font-bold text-on-surface-variant uppercase">Zero Cholesterol</span></div>
+              <div className="flex flex-col items-center text-center gap-2"><BadgeCheck className="text-primary-custom w-8 h-8" /><span className="text-xs font-bold text-on-surface-variant uppercase">FSSAI Certified</span></div>
             </StaggerItem>
           </StaggerContainer>
         </div>
 
-        <div className="mt-16 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <div className="mt-12 md:mt-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           <div className="lg:col-span-7">
             <div className="flex gap-8 border-b border-surface-container mb-8">
               <button className="pb-4 border-b-2 border-primary-custom text-primary-custom font-bold text-lg">Description</button>
@@ -330,7 +330,7 @@ export default function ProductDetail() {
               </div>
             </div>
           </div>
-          <div className="lg:col-span-5 bg-forest-deep text-white p-8 rounded-2xl relative overflow-hidden">
+          <div className="lg:col-span-5 bg-forest-deep text-white p-6 sm:p-8 rounded-2xl relative overflow-hidden">
             <h3 className="font-headline-md text-headline-md mb-6 flex items-center gap-2"><BookOpen className="w-6 h-6" /> Nutritional Info</h3>
             <div className="space-y-4 relative z-10">
               {[['Serving Size', nutrition.servingSize || '100g'], ['Protein', nutrition.protein || '9g'], ['Calories', nutrition.calories || '347 kcal'], ['Carbohydrate', nutrition.carbohydrate || '77g'], ['Dietary Fiber', nutrition.fiber || '0.6g'], ['Fat', nutrition.fat || '0.1g']].map(([label, value]) => (
@@ -343,10 +343,10 @@ export default function ProductDetail() {
       </main>
 
       {relatedProducts.length > 0 && (
-        <section className="bg-surface-container-low py-16 px-6">
+        <section className="bg-surface-container-low py-12 md:py-16 px-4 sm:px-6">
           <div className="max-w-[1280px] mx-auto">
             <h2 className="font-headline-lg text-headline-lg text-forest-deep mb-10 text-center">You May Also Like</h2>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
               {relatedProducts.map((item) => (
                 <Link key={item.id} href={`/shop/${item.slug}`} className="bg-white rounded-xl shadow-sm hover:shadow-md transition-all group border border-outline-variant/10">
                   <div className="h-48 overflow-hidden rounded-t-xl bg-surface relative">

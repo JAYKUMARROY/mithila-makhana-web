@@ -276,7 +276,7 @@ export default function ProfilePage() {
                 {profile.addresses.map((addr) => (
                   <div key={addr.id} className="border border-outline-variant/30 rounded-xl p-6 relative">
                     {addr.isDefault && (
-                      <span className="absolute top-4 right-4 bg-primary-container text-on-primary-container px-2 py-1 text-[10px] font-bold rounded uppercase">
+                      <span className="absolute top-4 right-4 bg-primary-container text-on-primary-container px-2 py-1 text-xs font-bold rounded uppercase">
                         Default
                       </span>
                     )}

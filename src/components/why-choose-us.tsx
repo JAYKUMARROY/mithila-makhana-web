@@ -2,7 +2,7 @@ import { Verified, Activity, Leaf, Flame } from 'lucide-react'
 
 export function WhyChooseUs() {
   return (
-    <section className="py-24 px-6 md:px-12 max-w-[1280px] mx-auto bg-cream-bg">
+    <section className="py-16 md:py-24 px-6 md:px-12 max-w-[1280px] mx-auto bg-cream-bg">
       <div className="text-center mb-16">
         <h2 className="font-headline-lg text-headline-lg text-forest-deep mb-4">Why Choose Us</h2>
         <p className="text-on-surface-variant max-w-2xl mx-auto font-body-md text-body-md">

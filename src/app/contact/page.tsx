@@ -5,19 +5,19 @@ import { useToast } from '@/components/toast'
 export default function ContactPage() {
   const { showToast } = useToast();
   return (
-    <main className="pt-32 pb-24 bg-cream-bg min-h-screen">
+    <main className="pt-28 sm:pt-32 pb-16 sm:pb-24 bg-cream-bg min-h-screen">
       <div className="max-w-[1000px] mx-auto px-6">
         <header className="mb-12 text-center">
-          <h1 className="font-display-lg text-4xl md:text-5xl text-forest-deep mb-4">Contact Us</h1>
+          <h1 className="font-display-lg text-3xl sm:text-4xl md:text-5xl text-forest-deep mb-4">Contact Us</h1>
           <p className="font-body-lg text-on-surface-variant text-lg max-w-2xl mx-auto">
             Have questions about our GI-tagged Makhana or need help with your order? Our team is here to assist you.
           </p>
         </header>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
           {/* Contact Info */}
-          <div className="space-y-8">
-            <div className="bg-white p-8 rounded-2xl shadow-sm border border-outline-variant/30">
+          <div className="space-y-8 min-w-0">
+            <div className="bg-white p-5 sm:p-8 rounded-2xl shadow-sm border border-outline-variant/30">
               <h3 className="font-headline-md text-2xl text-forest-deep mb-6">Get in Touch</h3>
               
               <div className="space-y-6">
@@ -25,9 +25,9 @@ export default function ContactPage() {
                   <div className="w-12 h-12 bg-gold-accent/10 rounded-full flex items-center justify-center shrink-0">
                     <MapPin className="w-6 h-6 text-gold-accent" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <h4 className="font-label-lg text-forest-deep mb-1">Our Headquarters</h4>
-                    <p className="text-on-surface-variant font-body-md">Mithila Makhana Foods<br/>Darbhanga, Bihar<br/>India 846004</p>
+                    <p className="text-on-surface-variant font-body-md break-words">Mithila Makhana Foods<br/>Darbhanga, Bihar<br/>India 846004</p>
                   </div>
                 </div>
 
@@ -35,9 +35,9 @@ export default function ContactPage() {
                   <div className="w-12 h-12 bg-gold-accent/10 rounded-full flex items-center justify-center shrink-0">
                     <Phone className="w-6 h-6 text-gold-accent" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <h4 className="font-label-lg text-forest-deep mb-1">Call Us</h4>
-                    <p className="text-on-surface-variant font-body-md">+91 98765 43210<br/>Mon-Fri, 9am to 6pm IST</p>
+                    <p className="text-on-surface-variant font-body-md break-words">+91 98765 43210<br/>Mon-Fri, 9am to 6pm IST</p>
                   </div>
                 </div>
 
@@ -45,9 +45,9 @@ export default function ContactPage() {
                   <div className="w-12 h-12 bg-gold-accent/10 rounded-full flex items-center justify-center shrink-0">
                     <Mail className="w-6 h-6 text-gold-accent" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <h4 className="font-label-lg text-forest-deep mb-1">Email Us</h4>
-                    <p className="text-on-surface-variant font-body-md">support@mithilamakhana.com<br/>We reply within 24 hours</p>
+                    <p className="text-on-surface-variant font-body-md break-words">support@mithilamakhana.com<br/>We reply within 24 hours</p>
                   </div>
                 </div>
               </div>
@@ -55,7 +55,7 @@ export default function ContactPage() {
           </div>
 
           {/* Contact Form */}
-          <div className="bg-white p-8 rounded-2xl shadow-sm border border-outline-variant/30">
+          <div className="bg-white p-5 sm:p-8 rounded-2xl shadow-sm border border-outline-variant/30">
             <h3 className="font-headline-md text-2xl text-forest-deep mb-6">Send us a Message</h3>
             <form className="space-y-4">
               <div>

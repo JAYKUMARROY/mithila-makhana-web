@@ -20,7 +20,7 @@ export default async function Shop() {
     <div className="bg-cream-bg min-h-screen selection:bg-gold-accent/30">
       
       {/* Cinematic Hero Section */}
-      <div className="relative pt-32 pb-24 overflow-hidden bg-forest-deep">
+      <div className="relative pt-28 sm:pt-32 pb-16 sm:pb-24 overflow-hidden bg-forest-deep">
         {/* Ambient Glowing Background */}
         <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
           <div className="absolute top-[-50%] left-[20%] w-[60%] h-[60%] rounded-full bg-gold-accent/10 blur-[150px] mix-blend-screen"></div>
@@ -37,7 +37,7 @@ export default async function Shop() {
               <span className="text-white/90 text-xs font-bold tracking-widest uppercase">The Heritage Superfood</span>
             </div>
             
-            <h1 className="font-display-lg text-5xl md:text-6xl text-white mb-6 leading-tight">
+            <h1 className="font-display-lg text-4xl min-[400px]:text-5xl md:text-6xl text-white mb-6 leading-tight">
               Curated <span className="text-gold-accent italic font-serif">Mithila</span> Collections
             </h1>
             
@@ -52,7 +52,7 @@ export default async function Shop() {
       </div>
       
       {/* Main Shop Interface */}
-      <div className="max-w-[1280px] mx-auto px-6 py-12">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-8 sm:py-12">
         <ShopClient products={activeProducts} />
       </div>
     </div>

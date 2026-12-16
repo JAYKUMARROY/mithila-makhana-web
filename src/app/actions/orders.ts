@@ -5,6 +5,7 @@ import { revalidatePath, revalidateTag } from 'next/cache'
 
 import { requireAdmin } from '@/lib/auth'
 import { creditReferrerReward } from './referral'
+import { calcLoyaltyDiscount } from '@/lib/loyalty'
 
 interface ProductMetaSize {
   size?: string;
@@ -61,7 +62,8 @@ export async function createOrder(orderData: {
   shipping_address: Record<string, unknown>,
   items: { product_id: string, quantity: number, price_at_time: number, size?: string }[],
   payment_method?: string,
-  wallet_amount?: number
+  wallet_amount?: number,
+  use_loyalty_reward?: boolean
 }) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -132,6 +134,23 @@ export async function createOrder(orderData: {
       enrichedItems.push({ ...item, name: product.name, price_at_time: Number(product.price), isJsonVariant: false });
     }
   }
+  // Only one discount at a time: loyalty reward OR wallet balance.
+  if (orderData.use_loyalty_reward && orderData.wallet_amount && orderData.wallet_amount > 0) {
+    return { error: 'Only one discount can be applied at a time.' }
+  }
+
+  // Loyalty reward (80% off the product subtotal, max 300). The user must hold
+  // a completed card; redeem_loyalty_card re-validates it atomically below.
+  let loyaltyDiscount = 0;
+  if (orderData.use_loyalty_reward) {
+    const { count } = await supabase
+      .from('loyalty_cards')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', user.id)
+      .eq('status', 'COMPLETED');
+    if (!count) return { error: 'No loyalty reward available.' }
+    loyaltyDiscount = calcLoyaltyDiscount(calculatedTotal);
+  }
   // Handle Wallet Discount (intended amount; the real spend is verified
   // atomically below via the spend_wallet_balance RPC).
   let discountAmount = 0;
@@ -148,6 +167,7 @@ export async function createOrder(orderData: {
     calculatedTotal -= discountAmount;
   }
 
+  calculatedTotal -= loyaltyDiscount;
   orderData.total_amount = calculatedTotal;
 
   const isCOD = orderData.payment_method === 'COD';
@@ -160,7 +180,7 @@ export async function createOrder(orderData: {
       shipping_address: orderData.shipping_address,
       status: 'PENDING',
       payment_status: isCOD ? 'PENDING' : 'COMPLETED',
-      discount_amount: discountAmount,
+      discount_amount: discountAmount + loyaltyDiscount,
       wallet_used: discountAmount > 0
     }])
     .select()
@@ -250,6 +270,29 @@ export async function createOrder(orderData: {
     }
   }
 
+  // Redeem the loyalty card atomically. The DB re-checks every stamp and the
+  // discount amount; on failure roll back stock and the order.
+  if (loyaltyDiscount > 0) {
+    const { error: loyaltyErr } = await supabase.rpc('redeem_loyalty_card', {
+      p_order_id: order.id,
+      p_discount: loyaltyDiscount
+    });
+
+    if (loyaltyErr) {
+      console.error('Loyalty redemption failed, rolling back order:', loyaltyErr.message)
+      for (const { item } of decremented) {
+        const restoreName = item.isJsonVariant ? 'restore_json_variant_stock' : 'restore_variant_stock';
+        await supabase.rpc(restoreName, {
+          p_product_id: item.product_id,
+          p_size: item.size,
+          p_quantity: item.quantity
+        });
+      }
+      await supabase.from('order_items').delete().eq('order_id', order.id);
+      await supabase.from('orders').delete().eq('id', order.id);
+      return { error: 'Could not apply loyalty reward. Please try again.' };
+    }
+  }
   // Create payment record
   const { error: paymentError } = await supabase.from('payments').insert({
     order_id: order.id,

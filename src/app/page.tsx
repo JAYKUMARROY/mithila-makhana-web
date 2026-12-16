@@ -2,6 +2,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { Verified, Leaf, ShieldCheck, Tractor, Star, ArrowRight, Play, ChevronRight, Award, Heart, Sparkles } from 'lucide-react'
 import { WhyChooseUs } from '@/components/why-choose-us'
+import { LoyaltyCard } from '@/components/loyalty-card'
 import { ContactUs } from '@/components/contact-us'
 import { FadeInUp, FadeInRight } from '@/components/animations'
 import { getPublicProducts } from '@/app/actions/products'
@@ -120,75 +121,7 @@ export default async function Home() {
         </div>
       </header>
 
-      {/* 2. Bento Box Trust Badges (Light Theme) */}
-      <section className="py-16 md:py-24 relative overflow-hidden">
-        <div className="max-w-[1280px] mx-auto px-6 relative z-10">
-          <div className="text-center mb-10 md:mb-16 max-w-2xl mx-auto">
-            <h2 className="font-display-lg text-3xl sm:text-4xl md:text-5xl text-forest-deep mb-4">Why Mithila Makhana?</h2>
-            <p className="text-on-surface-variant text-lg">We don&apos;t just sell snacks; we deliver centuries of tradition, packed with unparalleled nutrition.</p>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[minmax(250px,auto)]">
-            {/* Large Card 1 */}
-            <div className="md:col-span-2 bg-white rounded-3xl p-8 border border-outline-variant/30 shadow-sm hover:shadow-xl transition-all duration-500 group overflow-hidden relative flex flex-col justify-between">
-              <div className="absolute top-0 right-0 w-64 h-64 bg-gold-accent/10 rounded-full blur-[80px] group-hover:scale-150 transition-transform duration-700"></div>
-              <div className="relative z-10">
-                <div className="w-14 h-14 bg-forest-deep text-white rounded-2xl flex items-center justify-center shadow-md mb-6 group-hover:-translate-y-2 transition-transform duration-500">
-                  <Award className="w-7 h-7" />
-                </div>
-              </div>
-              <div className="relative z-10">
-                <h3 className="text-2xl md:text-3xl font-bold text-forest-deep mb-2">GI Tagged Authenticity</h3>
-                <p className="text-on-surface-variant max-w-md">Our Makhana is exclusively sourced from the certified wetlands of Mithila, ensuring you get the authentic, world-renowned quality.</p>
-              </div>
-            </div>
-            
-            {/* Small Card 1 */}
-            <div className="bg-white border border-outline-variant/30 rounded-3xl p-8 shadow-sm hover:shadow-xl transition-all duration-500 group overflow-hidden relative flex flex-col justify-between">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-secondary-container/30 rounded-full blur-[40px] group-hover:scale-150 transition-transform duration-700"></div>
-              <div className="relative z-10">
-                <div className="w-14 h-14 bg-secondary-container text-secondary-custom rounded-2xl flex items-center justify-center shadow-sm mb-6 group-hover:-translate-y-2 transition-transform duration-500">
-                  <Leaf className="w-7 h-7" />
-                </div>
-              </div>
-              <div className="relative z-10">
-                <h3 className="text-xl font-bold text-forest-deep mb-2">100% Organic</h3>
-                <p className="text-on-surface-variant text-sm">Grown naturally without harmful pesticides or synthetic fertilizers.</p>
-              </div>
-            </div>
-            
-            {/* Small Card 2 */}
-            <div className="bg-white border border-outline-variant/30 rounded-3xl p-8 shadow-sm hover:shadow-xl transition-all duration-500 group overflow-hidden relative flex flex-col justify-between">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-primary-container/30 rounded-full blur-[40px] group-hover:scale-150 transition-transform duration-700"></div>
-              <div className="relative z-10">
-                <div className="w-14 h-14 bg-primary-container text-primary-custom rounded-2xl flex items-center justify-center shadow-sm mb-6 group-hover:-translate-y-2 transition-transform duration-500">
-                  <ShieldCheck className="w-7 h-7" />
-                </div>
-              </div>
-              <div className="relative z-10">
-                <h3 className="text-xl font-bold text-forest-deep mb-2">FSSAI Certified</h3>
-                <p className="text-on-surface-variant text-sm">Processed under the strictest hygiene and quality control standards.</p>
-              </div>
-            </div>
-            
-            {/* Large Card 2 */}
-            <div className="md:col-span-2 bg-gradient-to-br from-forest-deep to-[#0A2F1D] rounded-3xl p-8 shadow-xl hover:shadow-2xl transition-all duration-500 group overflow-hidden relative text-white flex flex-col justify-between">
-              <div className="absolute top-0 left-0 w-64 h-64 bg-primary-custom/20 rounded-full blur-[80px] group-hover:scale-150 transition-transform duration-700"></div>
-              <div className="relative z-10">
-                <div className="w-14 h-14 bg-white/10 backdrop-blur-md border border-white/20 text-white rounded-2xl flex items-center justify-center shadow-md mb-6 group-hover:-translate-y-2 transition-transform duration-500">
-                  <Tractor className="w-7 h-7" />
-                </div>
-              </div>
-              <div className="relative z-10">
-                <h3 className="text-2xl md:text-3xl font-bold text-white mb-2">Empowering Local Farmers</h3>
-                <p className="text-white/80 max-w-md">By buying direct, we eliminate middlemen, ensuring our farmers receive fair compensation for their incredibly hard work.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. Elevated Bestsellers Carousel */}
+      {/* 2. Elevated Bestsellers Carousel */}
       <section className="py-24 bg-white relative">
         <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-outline-variant/30 to-transparent"></div>
         <div className="max-w-[1280px] mx-auto px-6">
@@ -255,6 +188,76 @@ export default async function Home() {
                 </div>
               )
             })}
+          </div>
+        </div>
+      </section>
+
+      <LoyaltyCard />
+
+      {/* 3. Bento Box Trust Badges (Light Theme) */}
+      <section className="py-16 md:py-24 relative overflow-hidden">
+        <div className="max-w-[1280px] mx-auto px-6 relative z-10">
+          <div className="text-center mb-10 md:mb-16 max-w-2xl mx-auto">
+            <h2 className="font-display-lg text-3xl sm:text-4xl md:text-5xl text-forest-deep mb-4">Why Mithila Makhana?</h2>
+            <p className="text-on-surface-variant text-lg">We don&apos;t just sell snacks; we deliver centuries of tradition, packed with unparalleled nutrition.</p>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[minmax(250px,auto)]">
+            {/* Large Card 1 */}
+            <div className="md:col-span-2 bg-white rounded-3xl p-8 border border-outline-variant/30 shadow-sm hover:shadow-xl transition-all duration-500 group overflow-hidden relative flex flex-col justify-between">
+              <div className="absolute top-0 right-0 w-64 h-64 bg-gold-accent/10 rounded-full blur-[80px] group-hover:scale-150 transition-transform duration-700"></div>
+              <div className="relative z-10">
+                <div className="w-14 h-14 bg-forest-deep text-white rounded-2xl flex items-center justify-center shadow-md mb-6 group-hover:-translate-y-2 transition-transform duration-500">
+                  <Award className="w-7 h-7" />
+                </div>
+              </div>
+              <div className="relative z-10">
+                <h3 className="text-2xl md:text-3xl font-bold text-forest-deep mb-2">GI Tagged Authenticity</h3>
+                <p className="text-on-surface-variant max-w-md">Our Makhana is exclusively sourced from the certified wetlands of Mithila, ensuring you get the authentic, world-renowned quality.</p>
+              </div>
+            </div>
+            
+            {/* Small Card 1 */}
+            <div className="bg-white border border-outline-variant/30 rounded-3xl p-8 shadow-sm hover:shadow-xl transition-all duration-500 group overflow-hidden relative flex flex-col justify-between">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-secondary-container/30 rounded-full blur-[40px] group-hover:scale-150 transition-transform duration-700"></div>
+              <div className="relative z-10">
+                <div className="w-14 h-14 bg-secondary-container text-secondary-custom rounded-2xl flex items-center justify-center shadow-sm mb-6 group-hover:-translate-y-2 transition-transform duration-500">
+                  <Leaf className="w-7 h-7" />
+                </div>
+              </div>
+              <div className="relative z-10">
+                <h3 className="text-xl font-bold text-forest-deep mb-2">100% Organic</h3>
+                <p className="text-on-surface-variant text-sm">Grown naturally without harmful pesticides or synthetic fertilizers.</p>
+              </div>
+            </div>
+            
+            {/* Small Card 2 */}
+            <div className="bg-white border border-outline-variant/30 rounded-3xl p-8 shadow-sm hover:shadow-xl transition-all duration-500 group overflow-hidden relative flex flex-col justify-between">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-primary-container/30 rounded-full blur-[40px] group-hover:scale-150 transition-transform duration-700"></div>
+              <div className="relative z-10">
+                <div className="w-14 h-14 bg-primary-container text-primary-custom rounded-2xl flex items-center justify-center shadow-sm mb-6 group-hover:-translate-y-2 transition-transform duration-500">
+                  <ShieldCheck className="w-7 h-7" />
+                </div>
+              </div>
+              <div className="relative z-10">
+                <h3 className="text-xl font-bold text-forest-deep mb-2">FSSAI Certified</h3>
+                <p className="text-on-surface-variant text-sm">Processed under the strictest hygiene and quality control standards.</p>
+              </div>
+            </div>
+            
+            {/* Large Card 2 */}
+            <div className="md:col-span-2 bg-gradient-to-br from-forest-deep to-[#0A2F1D] rounded-3xl p-8 shadow-xl hover:shadow-2xl transition-all duration-500 group overflow-hidden relative text-white flex flex-col justify-between">
+              <div className="absolute top-0 left-0 w-64 h-64 bg-primary-custom/20 rounded-full blur-[80px] group-hover:scale-150 transition-transform duration-700"></div>
+              <div className="relative z-10">
+                <div className="w-14 h-14 bg-white/10 backdrop-blur-md border border-white/20 text-white rounded-2xl flex items-center justify-center shadow-md mb-6 group-hover:-translate-y-2 transition-transform duration-500">
+                  <Tractor className="w-7 h-7" />
+                </div>
+              </div>
+              <div className="relative z-10">
+                <h3 className="text-2xl md:text-3xl font-bold text-white mb-2">Empowering Local Farmers</h3>
+                <p className="text-white/80 max-w-md">By buying direct, we eliminate middlemen, ensuring our farmers receive fair compensation for their incredibly hard work.</p>
+              </div>
+            </div>
           </div>
         </div>
       </section>

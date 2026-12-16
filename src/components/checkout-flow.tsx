@@ -8,6 +8,8 @@ import { useToast } from '@/components/toast'
 import { PaymentModal } from '@/components/payment-modal'
 import { ArrowRight, ShieldCheck } from 'lucide-react'
 import { validateCheckout } from '@/app/actions/orders'
+import { hasLoyaltyReward } from '@/app/actions/loyalty'
+import { calcLoyaltyDiscount, LOYALTY_DISCOUNT_PERCENT, LOYALTY_DISCOUNT_MAX } from '@/lib/loyalty'
 import { Skeleton, SkeletonRegion } from '@/components/ui/skeleton'
 
 interface Address {
@@ -44,6 +46,12 @@ export function CheckoutFlow({
   const [showPaymentSimulation, setShowPaymentSimulation] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<'PREPAID' | 'COD'>('PREPAID');
   const [walletAmountToUse, setWalletAmountToUse] = useState<number>(0);
+  const [loyaltyAvailable, setLoyaltyAvailable] = useState(false);
+  const [useLoyalty, setUseLoyalty] = useState(false);
+
+  useEffect(() => {
+    if (isLoggedIn) hasLoyaltyReward().then(setLoyaltyAvailable);
+  }, [isLoggedIn]);
 
   useEffect(() => {
     if (isLoggedIn) {
@@ -147,7 +155,8 @@ export function CheckoutFlow({
         shipping_address: finalAddress,
         items: orderItems,
         payment_method: method,
-        wallet_amount: walletAmount
+        wallet_amount: useLoyalty ? 0 : walletAmount,
+        use_loyalty_reward: useLoyalty
       });
 
       if (res?.error) {
@@ -186,7 +195,8 @@ export function CheckoutFlow({
   if (walletAmountToUse > 0 && cartTotal >= 349 && userProfile?.wallet_balance > 0) {
     walletDiscount = Math.min(walletAmountToUse, Math.floor(cartTotal * 0.7));
   }
-  const finalTotal = cartTotal - walletDiscount;
+  const loyaltyDiscount = useLoyalty && loyaltyAvailable ? calcLoyaltyDiscount(cartTotal) : 0;
+  const finalTotal = cartTotal - walletDiscount - loyaltyDiscount;
 
   return (
     <div className="flex flex-col h-full">
@@ -264,8 +274,30 @@ export function CheckoutFlow({
           </div>
         )}
 
+        {/* Loyalty Reward Section */}
+        {loyaltyAvailable && (
+          <div className="space-y-4 pt-8 border-t border-surface-container mt-8">
+            <h3 className="font-headline-sm text-forest-deep text-lg">Loyalty Reward</h3>
+            <label className={`flex items-center justify-between gap-4 p-5 rounded-xl border cursor-pointer transition-colors ${useLoyalty ? 'border-primary-custom/50 bg-surface-container-low shadow-sm' : 'border-outline-variant/30 bg-white'}`}>
+              <span>
+                <span className="block font-bold text-forest-deep">Use {LOYALTY_DISCOUNT_PERCENT}% off (up to ₹{LOYALTY_DISCOUNT_MAX})</span>
+                <span className="block text-sm text-on-surface-variant">You save ₹{calcLoyaltyDiscount(cartTotal)} on this order. Cannot be combined with wallet balance.</span>
+              </span>
+              <input
+                type="checkbox"
+                checked={useLoyalty}
+                onChange={(e) => {
+                  setUseLoyalty(e.target.checked);
+                  if (e.target.checked) setWalletAmountToUse(0);
+                }}
+                className="w-5 h-5 accent-primary-custom"
+              />
+            </label>
+          </div>
+        )}
+
         {/* Wallet Section */}
-        {userProfile && userProfile.wallet_balance > 0 && (
+        {userProfile && userProfile.wallet_balance > 0 && !useLoyalty && (
           <div className="space-y-4 pt-8 border-t border-surface-container mt-8">
             <h3 className="font-headline-sm text-forest-deep text-lg flex items-center gap-2">
               <span className="text-emerald-600">₹</span> Wallet Balance

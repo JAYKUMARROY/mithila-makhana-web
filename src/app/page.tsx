@@ -54,7 +54,7 @@ export default async function Home() {
               </h1>
               
               <p className="font-body-lg text-lg md:text-xl text-on-surface-variant mb-10 leading-relaxed">
-                Experience the crunch of tradition. Our hand-picked gorgon nuts are naturally processed and GI-tagged for the ultimate health-conscious lifestyle.
+                Experience the crunch of tradition. Our hand-picked gorgon nuts are naturally processed for the ultimate health-conscious lifestyle.
               </p>
               
               <div className="flex flex-col sm:flex-row gap-4">
@@ -79,11 +79,7 @@ export default async function Home() {
                 <div>
                   <p className="text-3xl font-display-sm font-bold mb-1">4.9/5</p>
                   <p className="text-xs uppercase tracking-wider text-on-surface-variant font-bold flex items-center gap-1"><Star className="w-3 h-3 text-gold-accent fill-gold-accent"/> Reviews</p>
-                </div>
-                <div>
-                  <p className="text-3xl font-display-sm font-bold mb-1">GI</p>
-                  <p className="text-xs uppercase tracking-wider text-on-surface-variant font-bold flex items-center gap-1">Certified Origin</p>
-                </div>
+                </div>
               </div>
             </div>
           </FadeInUp>
@@ -112,7 +108,7 @@ export default async function Home() {
                   <div className="bg-primary-container rounded-full p-2 text-primary-custom"><Verified className="w-5 h-5"/></div>
                   <div>
                     <p className="text-forest-deep font-bold text-sm">100% Authentic</p>
-                    <p className="text-on-surface-variant font-bold text-xs uppercase tracking-widest">GI Tagged Origin</p>
+                    <p className="text-on-surface-variant font-bold text-xs uppercase tracking-widest">Direct from Bihar</p>
                   </div>
                 </div>
               </div>
@@ -212,8 +208,8 @@ export default async function Home() {
                 </div>
               </div>
               <div className="relative z-10">
-                <h3 className="text-2xl md:text-3xl font-bold text-forest-deep mb-2">GI Tagged Authenticity</h3>
-                <p className="text-on-surface-variant max-w-md">Our Makhana is exclusively sourced from the certified wetlands of Mithila, ensuring you get the authentic, world-renowned quality.</p>
+                <h3 className="text-2xl md:text-3xl font-bold text-forest-deep mb-2">Authentic Mithila Origin</h3>
+                <p className="text-on-surface-variant max-w-md">Our Makhana is exclusively sourced from the wetlands of Mithila, ensuring you get the authentic, world-renowned quality.</p>
               </div>
             </div>
             

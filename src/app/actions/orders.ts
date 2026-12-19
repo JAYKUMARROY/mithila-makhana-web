@@ -6,6 +6,7 @@ import { revalidatePath, revalidateTag } from 'next/cache'
 import { requireAdmin } from '@/lib/auth'
 import { creditReferrerReward } from './referral'
 import { calcLoyaltyDiscount } from '@/lib/loyalty'
+import { calcShipping } from '@/lib/shipping'
 
 interface ProductMetaSize {
   size?: string;
@@ -134,6 +135,9 @@ export async function createOrder(orderData: {
       enrichedItems.push({ ...item, name: product.name, price_at_time: Number(product.price), isJsonVariant: false });
     }
   }
+  // Delivery charge is based on the product subtotal before any discounts.
+  const shippingFee = calcShipping(calculatedTotal);
+
   // Only one discount at a time: loyalty reward OR wallet balance.
   if (orderData.use_loyalty_reward && orderData.wallet_amount && orderData.wallet_amount > 0) {
     return { error: 'Only one discount can be applied at a time.' }
@@ -168,6 +172,7 @@ export async function createOrder(orderData: {
   }
 
   calculatedTotal -= loyaltyDiscount;
+  calculatedTotal += shippingFee;
   orderData.total_amount = calculatedTotal;
 
   const isCOD = orderData.payment_method === 'COD';

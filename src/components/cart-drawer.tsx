@@ -6,6 +6,7 @@ import { ShoppingBag, X, Minus, Plus, Trash2, ArrowRight, ShieldCheck, Star } fr
 import { useCart, type CartItem } from '@/components/cart-context'
 import { useToast } from '@/components/toast'
 import { CheckoutFlow } from '@/components/checkout-flow'
+import { calcShipping, FREE_SHIPPING_THRESHOLD } from '@/lib/shipping'
 
 type DrawerProduct = CartItem['product'] & {
   is_active?: boolean;
@@ -19,6 +20,7 @@ export function CartDrawer({ isLoggedIn, allProducts }: { isLoggedIn: boolean, a
   const [showAddressForm, setShowAddressForm] = useState(false);
 
   const cartTotal = cartItems.reduce((acc, item) => acc + item.price_at_time * item.quantity, 0);
+  const shippingFee = calcShipping(cartTotal);
 
   useEffect(() => {
     if (!isCartOpen) {
@@ -158,11 +160,12 @@ export function CartDrawer({ isLoggedIn, allProducts }: { isLoggedIn: boolean, a
               </div>
               <div className="flex justify-between text-on-surface-variant">
                 <span className="font-body-md">Shipping</span>
-                <span className="font-body-md text-forest-deep font-semibold">{cartTotal > 0 ? 'FREE' : '₹0.00'}</span>
+                <span className="font-body-md text-forest-deep font-semibold">{cartTotal <= 0 ? '₹0.00' : shippingFee === 0 ? 'FREE' : '₹' + shippingFee.toFixed(2)}</span>
               </div>
+              {shippingFee > 0 && <p className="text-xs text-primary-custom text-right">Add ₹{FREE_SHIPPING_THRESHOLD - cartTotal} more for free delivery</p>}
               <div className="flex justify-between pt-2 border-t border-outline-variant">
                 <span className="font-headline-md text-forest-deep">Total</span>
-                <span className="font-headline-md text-forest-deep">₹{cartTotal.toFixed(2)}</span>
+                <span className="font-headline-md text-forest-deep">₹{(cartTotal + shippingFee).toFixed(2)}</span>
               </div>
             </div>
             <div className="pt-4 space-y-3">

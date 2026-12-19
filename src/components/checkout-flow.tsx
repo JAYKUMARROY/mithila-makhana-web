@@ -4,7 +4,8 @@ import { useRouter } from 'next/navigation'
 import { getProfile, manageAddress } from '@/app/actions/profile'
 import { createOrder } from '@/app/actions/orders'
 import { useCart } from '@/components/cart-context'
-import { useToast } from '@/components/toast'
+import { useToast } from '@/components/toast'
+import { calcShipping, FREE_SHIPPING_THRESHOLD } from '@/lib/shipping'
 import { PaymentModal } from '@/components/payment-modal'
 import { ArrowRight, ShieldCheck } from 'lucide-react'
 import { validateCheckout } from '@/app/actions/orders'
@@ -196,7 +197,8 @@ export function CheckoutFlow({
     walletDiscount = Math.min(walletAmountToUse, Math.floor(cartTotal * 0.7));
   }
   const loyaltyDiscount = useLoyalty && loyaltyAvailable ? calcLoyaltyDiscount(cartTotal) : 0;
-  const finalTotal = cartTotal - walletDiscount - loyaltyDiscount;
+  const shippingFee = calcShipping(cartTotal);
+  const finalTotal = cartTotal - walletDiscount - loyaltyDiscount + shippingFee;
 
   return (
     <div className="flex flex-col h-full">
@@ -360,6 +362,12 @@ export function CheckoutFlow({
       </div>
 
       <div className="bg-surface-container-lowest border-t border-surface-container pt-4 space-y-4 shrink-0 mt-auto">
+        <div className="space-y-1 text-sm text-on-surface-variant">
+          <div className="flex justify-between"><span>Subtotal</span><span>₹{cartTotal.toFixed(2)}</span></div>
+          {(walletDiscount + loyaltyDiscount) > 0 && <div className="flex justify-between text-emerald-600"><span>Discount</span><span>-₹{(walletDiscount + loyaltyDiscount).toFixed(2)}</span></div>}
+          <div className="flex justify-between"><span>Delivery</span><span className={shippingFee === 0 ? 'text-forest-deep font-semibold' : ''}>{shippingFee === 0 ? 'FREE' : `₹${shippingFee}`}</span></div>
+          {shippingFee > 0 && <p className="text-xs text-primary-custom">Add ₹{FREE_SHIPPING_THRESHOLD - cartTotal} more for free delivery</p>}
+        </div>
         <button 
           onClick={handleCheckoutSubmit} 
           disabled={isCheckingOut || cartItems.length === 0} 

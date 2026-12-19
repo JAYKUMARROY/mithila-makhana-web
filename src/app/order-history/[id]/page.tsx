@@ -97,6 +97,7 @@ export default function OrderDetails({ params }: { params: Promise<{ id: string 
   });
 
   const subtotal = order.order_items?.reduce((acc: number, item: OrderItem) => acc + (item.price_at_time * item.quantity), 0) || 0;
+  const shippingCharge = Math.max(0, order.total_amount - subtotal + (order.discount_amount || 0));
   
   const formatTime = (isoString?: string, fallback?: boolean) => {
     if (isoString) {
@@ -257,7 +258,7 @@ export default function OrderDetails({ params }: { params: Promise<{ id: string 
                 )}
                 <div className="flex justify-between">
                   <span>Shipping</span>
-                  <span>{order.total_amount > 0 ? 'FREE' : '₹0.00'}</span>
+                  <span>{shippingCharge > 0 ? '₹' + shippingCharge.toFixed(2) : 'FREE'}</span>
                 </div>
                 <div className="pt-3 mt-3 border-t border-outline-variant/20 flex justify-between">
                   <span className="font-headline-md text-forest-deep">Total</span>

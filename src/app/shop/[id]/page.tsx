@@ -140,8 +140,8 @@ export default function ProductDetail() {
         </nav>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
-          <FadeInRight delay={0.1} className="lg:col-span-7 flex flex-col md:flex-row-reverse gap-4 items-start">
-            <div className="relative w-full h-[320px] min-[480px]:h-[400px] md:h-[480px] lg:h-[600px] flex-1 bg-surface-container-lowest rounded-[32px] overflow-hidden group shadow-sm border border-outline-variant/10 shrink-0">
+          <FadeInRight delay={0.1} className="lg:col-span-7 min-w-0 flex flex-col md:flex-row-reverse gap-4 items-start">
+            <div className="relative w-full h-[320px] min-[480px]:h-[400px] md:h-[480px] lg:h-[600px] md:flex-1 md:min-w-0 bg-surface-container-lowest rounded-[32px] overflow-hidden group shadow-sm border border-outline-variant/10 shrink-0">
               <div className="absolute top-4 left-4 z-10 flex flex-col gap-2">
                 <span className="bg-gold-accent text-on-primary-fixed px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 shadow-sm"><Verified className="w-4 h-4" /> GI TAGGED</span>
                 <span className="bg-forest-deep text-white px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 shadow-sm"><Leaf className="w-4 h-4" /> ORGANIC</span>
@@ -151,16 +151,16 @@ export default function ProductDetail() {
                 fill 
                 className={`object-cover transition-all duration-500 group-hover:scale-110 ${imgLoading ? 'opacity-0 scale-95' : 'opacity-100 scale-100'} rounded-[32px]`} 
                 alt={`${product.name} - ${category} product photo`} 
-                src={activeImg || product.image_url} 
+                src={activeImg || product.image_url || '/product-placeholder.svg'} 
                 sizes="(max-width: 768px) 100vw, 60vw" 
                 priority 
-                onLoad={() => setLoadedImg(activeImg)}
+                onLoad={() => setLoadedImg(activeImg)} onError={() => setLoadedImg(activeImg)}
               />
             </div>
             {images.length > 1 && (
-              <div className="flex md:flex-col gap-3">
+              <div className="flex md:flex-col gap-3 max-w-full overflow-x-auto md:overflow-visible pb-1 md:pb-0">
                 {images.map((img: string, i: number) => (
-                  <button key={i} className={`w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-lg overflow-hidden bg-white border-2 transition-all hover:scale-105 relative ${activeImg === img ? 'border-primary-custom shadow-md' : 'border-transparent'}`} onClick={() => setActiveImg(img)}>
+                  <button key={i} aria-label={`Show image ${i + 1}`} className={`shrink-0 w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-lg overflow-hidden bg-white border-2 transition-all hover:scale-105 relative ${activeImg === img ? 'border-primary-custom shadow-md' : 'border-transparent'}`} onClick={() => setActiveImg(img)}>
                     <Image fill className="object-cover" alt={`${product.name} view ${i + 1}`} src={img} sizes="96px" />
                   </button>
                 ))}
